@@ -9,7 +9,7 @@ use craft_ui::testing::trial;
 #[trial]
 fn a_version_without_a_translation_entry_is_found() {
     let dir = tempfile::tempdir().unwrap();
-    let exe = dir.path().join("photocraft.exe");
+    let exe = dir.path().join("app.exe");
     std::fs::write(&exe, resource_only_program("1.2.3")).unwrap();
     assert_eq!(windows::executable_version(&exe), version::parse("1.2.3"));
 }
@@ -105,22 +105,22 @@ fn resource_only_program(product: &str) -> Vec<u8> {
 
 #[trial]
 fn recognises_appimage_names_conservatively() {
-    let pdf = ["pdfcraft", "printcraft"];
+    let pdf = ["app", "app"];
     let v = |n: &str| appimage_version(n, &pdf);
-    assert_eq!(v("pdfcraft-0.3.0-linux-x86_64.AppImage"), Some(Some("0.3.0".into())));
-    assert_eq!(v("printcraft-0.2.1-linux-aarch64.appimage"), Some(Some("0.2.1".into())));
-    assert_eq!(v("pdfcraft-0.3.0-rc.1-linux-x86_64.AppImage"), Some(Some("0.3.0-rc.1".into())));
+    assert_eq!(v("app-0.3.0-linux-x86_64.AppImage"), Some(Some("0.3.0".into())));
+    assert_eq!(v("app-0.2.1-linux-aarch64.appimage"), Some(Some("0.2.1".into())));
+    assert_eq!(v("app-0.3.0-rc.1-linux-x86_64.AppImage"), Some(Some("0.3.0-rc.1".into())));
     // Gear Lever's rename, and a plain rename by hand.
-    assert_eq!(v("pdfcraft.appimage"), Some(None));
-    assert_eq!(v("PdfCraft.AppImage"), Some(None));
+    assert_eq!(v("app.appimage"), Some(None));
+    assert_eq!(v("Sankasi app.AppImage"), Some(None));
     for other in [
-        "pdfcraft-0.3.0-linux-x86_64.AppImage.zsync",
-        "pdfcraft-0.3.0-linux-x86_64.deb",
-        "pdfcraft-0.3.0-windows-x64.AppImage",
-        "pdfcraft-cli-0.3.0-linux-x86_64.AppImage",
-        "photocraft-0.6.0-linux-x86_64.AppImage",
-        "mypdfcraft.AppImage",
-        "pdfcraft-latest.AppImage",
+        "app-0.3.0-linux-x86_64.AppImage.zsync",
+        "app-0.3.0-linux-x86_64.deb",
+        "app-0.3.0-windows-x64.AppImage",
+        "app-cli-0.3.0-linux-x86_64.AppImage",
+        "app-0.6.0-linux-x86_64.AppImage",
+        "app.AppImage",
+        "app-latest.AppImage",
         ".appimage",
         "x",
     ] {
@@ -132,9 +132,9 @@ fn recognises_appimage_names_conservatively() {
 /// launcher rather than whatever installed the file underneath.
 #[trial]
 fn a_manifest_record_for_a_file_that_is_there_is_a_launcher_install() {
-    let app = App::by_id("photocraft").unwrap();
+    let app = App::by_id("app").unwrap();
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("photocraft.AppImage");
+    let path = dir.path().join("app.AppImage");
     std::fs::write(&path, b"").unwrap();
     let mut manifest = crate::manifest::Manifest::default();
     manifest.apps.insert(
@@ -160,7 +160,7 @@ fn a_manifest_record_for_a_file_that_is_there_is_a_launcher_install() {
 /// A record whose file the user removed is not an install, so detection keeps looking.
 #[trial]
 fn a_manifest_record_for_a_file_that_is_gone_is_not_an_install() {
-    let app = App::by_id("photocraft").unwrap();
+    let app = App::by_id("app").unwrap();
     let dir = tempfile::tempdir().unwrap();
     let mut manifest = crate::manifest::Manifest::default();
     manifest.apps.insert(
@@ -184,8 +184,8 @@ fn injected(manager: InstallSource, installation: Option<&str>, origin: Option<&
     crate::packages::Package {
         manager,
         name: match manager {
-            InstallSource::Flatpak => "ai.storyteller.photocraft".to_string(),
-            _ => "photocraft".to_string(),
+            InstallSource::Flatpak => "ai.storyteller.app".to_string(),
+            _ => "app".to_string(),
         },
         version: "0.6.2".into(),
         user: installation == Some("user"),
@@ -197,12 +197,12 @@ fn injected(manager: InstallSource, installation: Option<&str>, origin: Option<&
 #[cfg(target_os = "linux")]
 #[trial]
 fn a_deb_package_is_reported_with_its_manager_and_version() {
-    let app = App::by_id("photocraft").unwrap();
+    let app = App::by_id("app").unwrap();
     let snapshot = Snapshot { packages: vec![injected(InstallSource::Deb, None, None)] };
     let found = linux::detect(app, &snapshot).expect("the injected package is installed");
     assert_eq!(found.source, InstallSource::Deb);
     assert_eq!(found.version.map(|v| v.to_string()).as_deref(), Some("0.6.2"));
-    assert_eq!(found.package.as_deref(), Some("photocraft"));
+    assert_eq!(found.package.as_deref(), Some("app"));
     assert!(!found.externally_managed);
     assert_eq!(found.installation, None);
 }
@@ -212,13 +212,13 @@ fn a_deb_package_is_reported_with_its_manager_and_version() {
 #[cfg(target_os = "linux")]
 #[trial]
 fn a_flatpak_from_a_repository_remote_is_externally_managed() {
-    let app = App::by_id("photocraft").unwrap();
+    let app = App::by_id("app").unwrap();
     for installation in [Some("user"), Some("system"), Some("custom"), None] {
         let snapshot = Snapshot { packages: vec![injected(InstallSource::Flatpak, installation, Some("flathub"))] };
         let found = linux::detect(app, &snapshot).expect("the injected Flatpak is installed");
         assert_eq!(found.source, InstallSource::Flatpak);
         assert!(found.externally_managed, "{installation:?}");
-        assert_eq!(found.location, "ai.storyteller.photocraft");
+        assert_eq!(found.location, "ai.storyteller.app");
         assert_eq!(found.origin.as_deref(), Some("flathub"));
         assert_eq!(found.installation.as_deref(), installation);
     }
@@ -228,7 +228,7 @@ fn a_flatpak_from_a_repository_remote_is_externally_managed() {
 #[cfg(target_os = "linux")]
 #[trial]
 fn a_flatpark_flatpak_is_externally_managed_without_asking_its_remotes() {
-    let app = App::by_id("photocraft").unwrap();
+    let app = App::by_id("app").unwrap();
     let snapshot = Snapshot { packages: vec![injected(InstallSource::Flatpak, Some("user"), Some("flatpark"))] };
     let found = linux::detect(app, &snapshot).expect("the injected Flatpak is installed");
     assert!(found.externally_managed);

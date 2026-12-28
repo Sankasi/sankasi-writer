@@ -19,7 +19,7 @@ fn applications_dir(existing: Option<&Installed>, destination: Option<&Path>) ->
         return Ok(dir.to_path_buf());
     }
     let system = PathBuf::from("/Applications");
-    let probe = system.join(".artcraft-launcher-write-test");
+    let probe = system.join(".app-launcher-write-test");
     if std::fs::write(&probe, b"").is_ok() {
         let _ = std::fs::remove_file(&probe);
         return Ok(system);
@@ -29,7 +29,7 @@ fn applications_dir(existing: Option<&Installed>, destination: Option<&Path>) ->
     Ok(user)
 }
 
-/// The Apple Developer team that signs every Craft App and ArtCraft Launcher (Learning
+/// The Apple Developer team that signs every Craft App and Sankasi (Learning
 /// Machines LLC): the macOS side of the Windows publisher check.
 pub const TEAM_ID: &str = "DJ6XS33FX8";
 
@@ -215,7 +215,7 @@ fn copy_app(
         && std::fs::symlink_metadata(&dest).is_ok()
         && (std::fs::symlink_metadata(&dest).is_ok_and(|m| m.file_type().is_symlink()) || crate::detect::macos::read_bundle(app, &dest).is_none())
     {
-        return Err(format!("{} already exists and wasn't installed by ArtCraft Launcher", dest.display()));
+        return Err(format!("{} already exists and wasn't installed by Sankasi", dest.display()));
     }
     clear_staging(app, &dir, process_ended(), std::time::SystemTime::now());
     let staging = staging_dir(&dir)?;
@@ -395,7 +395,7 @@ exit 16
         let state = dir.path().join("attempts");
         let calls = std::cell::RefCell::new(Vec::new());
         let waits = std::cell::RefCell::new(Vec::new());
-        let mount = "/Volumes/PhotoCraft test";
+        let mount = "/Volumes/Sankasi app test";
         let result = super::retry_busy_detach_with_elapsed(
             || {
                 detach_with(mount, |program, args, timeout| {
@@ -494,10 +494,10 @@ fn is_mounted(dir: &Path) -> bool {
 
 /// The start of the name of the folder an install copies the new app into, beside the
 /// installed app. The installing process's id, `-` and six random letters and digits follow it.
-const STAGING: &str = ".artcraft-launcher-staging-";
+const STAGING: &str = ".app-launcher-staging-";
 
 /// The empty file an install writes in its staging folder before copying anything into it.
-const STAGING_MARKER: &str = ".artcraft-launcher-staging";
+const STAGING_MARKER: &str = ".app-launcher-staging";
 
 /// The mount points of this process's installs in progress.
 static MOUNTS_IN_USE: std::sync::Mutex<Vec<PathBuf>> = std::sync::Mutex::new(Vec::new());
@@ -582,7 +582,7 @@ pub(crate) fn clear_mounts_with_wait(
 
 /// The start of the name of the staging folders of launcher versions that didn't record the
 /// installing process. Six random letters and digits follow it.
-const OLD_STAGING: &str = ".artcraft-launcher-";
+const OLD_STAGING: &str = ".app-launcher-";
 
 /// How long a staging folder of [`OLD_STAGING`]'s kind stays unchanged before it counts as
 /// left by an install that ended. An install's copy times out after 10 minutes.

@@ -198,7 +198,7 @@ fn manifest_path(env: &BTreeMap<String, String>, home: Option<&Path>, exe_dir: O
 }
 
 fn launcher_dir_name() -> &'static str {
-    if cfg!(any(target_os = "macos", windows)) { "ArtCraft Launcher" } else { "artcraft-launcher" }
+    if cfg!(any(target_os = "macos", windows)) { "Sankasi" } else { "artcraft-launcher" }
 }
 
 fn data_dir(env: &BTreeMap<String, String>, home: Option<&Path>) -> Option<PathBuf> {
@@ -494,9 +494,9 @@ mod tests {
     // Independent fixture paths for the launcher's documented native install record.
     fn installed_manifest(home: &Path, xdg: Option<&Path>) -> PathBuf {
         if cfg!(target_os = "macos") {
-            home.join("Library/Application Support/ArtCraft Launcher/installed.json")
+            home.join("Library/Application Support/Sankasi/installed.json")
         } else if cfg!(windows) {
-            xdg.unwrap_or(home).join("ArtCraft Launcher/installed.json")
+            xdg.unwrap_or(home).join("Sankasi/installed.json")
         } else {
             xdg.map_or_else(|| home.join(".local/share"), Path::to_path_buf).join("artcraft-launcher/installed.json")
         }

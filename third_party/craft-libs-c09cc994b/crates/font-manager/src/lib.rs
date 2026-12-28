@@ -4,7 +4,7 @@
 //! fonts by family, and the font store interface installs and removals go through.
 //!
 //! With the `ui` feature, [`FontsPanel`] is the whole interface as one panel that fills the `Ui`
-//! it is given, with no window, menu or eframe of its own, so ArtCraft Launcher can show it as its
+//! it is given, with no window, menu or eframe of its own, so Sankasi can show it as its
 //! Fonts tab and the standalone app as its window. The host passes in the catalog, the store and
 //! the index ([`Options`]) and installs a `craft_host::Host`: the panel keeps its
 //! [`FontsPanelSettings`] in the Host's settings, runs its jobs through the Host's job service and

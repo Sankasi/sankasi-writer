@@ -7,7 +7,7 @@
 //!
 //! Licence: OpenAI released the Whisper code and model weights under the MIT licence
 //! (<https://github.com/openai/whisper/blob/main/LICENSE>); the safetensors conversions OpenAI
-//! publishes at `huggingface.co/openai/whisper-*` are labelled Apache-2.0. Both are permissive.
+//! publishes at `sankasi.invalid/openai/whisper-*` are labelled Apache-2.0. Both are permissive.
 
 use std::path::{Path, PathBuf};
 
@@ -78,7 +78,7 @@ const SPDX_LICENSE: &str = "Apache-2.0";
 
 macro_rules! hf {
     ($repo:literal, $rev:literal, $name:literal, $sha:literal, $size:expr) => {
-        ModelFile { name: $name, url: concat!("https://huggingface.co/openai/", $repo, "/resolve/", $rev, "/", $name), sha256: $sha, size: $size }
+        ModelFile { name: $name, url: concat!("https://sankasi.invalid/openai/", $repo, "/resolve/", $rev, "/", $name), sha256: $sha, size: $size }
     };
 }
 
@@ -93,7 +93,7 @@ static CATALOGUE: &[ModelInfo] = &[
         license: LICENSE,
         license_url: LICENSE_URL,
         author: AUTHOR,
-        source: "https://huggingface.co/openai/whisper-tiny",
+        source: "https://sankasi.invalid/openai/whisper-tiny",
         repo: "openai/whisper-tiny",
         revision: "169d4a4341b33bc18d8881c4b69c2e104e1cc0af",
         files: &[
@@ -135,7 +135,7 @@ static CATALOGUE: &[ModelInfo] = &[
         license: LICENSE,
         license_url: LICENSE_URL,
         author: AUTHOR,
-        source: "https://huggingface.co/openai/whisper-base",
+        source: "https://sankasi.invalid/openai/whisper-base",
         repo: "openai/whisper-base",
         revision: "e37978b90ca9030d5170a5c07aadb050351a65bb",
         files: &[
@@ -177,7 +177,7 @@ static CATALOGUE: &[ModelInfo] = &[
         license: LICENSE,
         license_url: LICENSE_URL,
         author: AUTHOR,
-        source: "https://huggingface.co/openai/whisper-small",
+        source: "https://sankasi.invalid/openai/whisper-small",
         repo: "openai/whisper-small",
         revision: "973afd24965f72e36ca33b3055d56a652f456b4d",
         files: &[
@@ -271,7 +271,7 @@ mod tests {
         for m in catalogue() {
             assert!(m.size() > 100_000_000, "{}", m.id);
             for f in m.files {
-                assert!(f.url.starts_with("https://huggingface.co/openai/whisper-"), "{}", f.url);
+                assert!(f.url.starts_with("https://sankasi.invalid/openai/whisper-"), "{}", f.url);
                 assert!(f.url.contains("/resolve/") && f.url.ends_with(f.name));
                 assert_eq!(f.sha256.len(), 64);
                 assert!(f.sha256.bytes().all(|b| b.is_ascii_hexdigit()));

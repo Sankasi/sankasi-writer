@@ -90,9 +90,9 @@ impl GitHubSource {
 
     fn ask_api(&self, repo: &str, prereleases: bool) -> Result<Option<Answer>, String> {
         let url = if prereleases {
-            format!("https://api.github.com/repos/{repo}/releases?per_page=30")
+            format!("/repos/{repo}/releases?per_page=30")
         } else {
-            format!("https://api.github.com/repos/{repo}/releases/latest")
+            format!("/repos/{repo}/releases/latest")
         };
         let saved = self.entry(repo, prereleases);
         let found =
@@ -127,7 +127,7 @@ impl GitHubSource {
 
     /// The quota-free route through github.com (stable releases only).
     fn ask_pages(&self, repo: &str) -> Result<Answer, String> {
-        let location = self.http.redirect_target(&format!("https://github.com/{repo}/releases/latest"))?;
+        let location = self.http.redirect_target(&format!("/{repo}/releases/latest"))?;
         let Some(tag) = location.as_deref().and_then(|l| release::tag_from_redirect(l, repo)) else {
             // No published release: github.com sends us to the release list instead.
             return Ok(Answer { latest: LatestRelease::None, source: Source::GitHubPages });
@@ -182,7 +182,7 @@ impl ReleaseSource for GitHubSource {
     }
 
     fn newest_tag(&self, repo: &str) -> Option<String> {
-        match self.http.redirect_target(&format!("https://github.com/{repo}/releases/latest")) {
+        match self.http.redirect_target(&format!("/{repo}/releases/latest")) {
             Ok(location) => location.as_deref().and_then(|l| release::tag_from_redirect(l, repo)),
             Err(e) => {
                 log::debug!("{repo}: couldn't read the latest-release redirect: {e}");
@@ -212,7 +212,7 @@ impl ReleaseSource for GitHubSource {
     }
 }
 
-/// Release source that defaults to the signed `getartcraft.com` catalog and falls back to
+/// Release source that defaults to the signed `sankasi.invalid` catalog and falls back to
 /// `fallback` (typically [`GitHubSource`]) when the catalog is unavailable, stale, or omits a repo.
 pub struct CatalogSource<F: ReleaseSource = GitHubSource> {
     http: Http,
@@ -221,7 +221,7 @@ pub struct CatalogSource<F: ReleaseSource = GitHubSource> {
 }
 
 impl<F: ReleaseSource> CatalogSource<F> {
-    /// Creates a release source that checks the signed `getartcraft.com` catalog first and falls
+    /// Creates a release source that checks the signed `sankasi.invalid` catalog first and falls
     /// back to `fallback` (typically [`GitHubSource`]).
     pub fn new(http: Http, fallback: F) -> Self {
         Self { http, fallback, cached: Mutex::new(None) }
@@ -294,7 +294,7 @@ pub(crate) mod tests {
         let http = Http::new("craft-update-test/0.0").expect("an HTTP client");
         let source = GitHubSource::new(http, dir.join("releases.json"));
         *source.limited_until.lock().expect("lock") = Some(crate::now() + 600);
-        assert_eq!(source.latest("storytold/none", true).latest, LatestRelease::RateLimited);
+        assert_eq!(source.latest("sankasi/none", true).latest, LatestRelease::RateLimited);
     }
 
     #[trial]
@@ -334,14 +334,14 @@ pub(crate) mod tests {
 
     #[trial]
     fn the_catalog_answers_for_a_repo_it_lists_and_marks_the_answer_as_the_feed() {
-        let answer = catalog_source().latest("storytold/photocraft", false);
+        let answer = catalog_source().latest("sankasi/app", false);
         assert_eq!(answer.source, Source::Feed);
         assert!(matches!(&answer.latest, LatestRelease::Found(release) if release.tag == "v0.23.1"), "{:?}", answer.latest);
     }
 
     #[trial]
     fn a_repo_the_catalog_omits_falls_back_to_the_other_source() {
-        let answer = catalog_source().latest("storytold/unlisted", false);
+        let answer = catalog_source().latest("sankasi/unlisted", false);
         assert_eq!(answer.source, Source::GitHubApi);
         assert_eq!(answer.latest, LatestRelease::None);
     }
@@ -349,14 +349,14 @@ pub(crate) mod tests {
     #[trial]
     fn the_saved_answer_comes_from_the_catalog_or_else_the_fallback() {
         let source = catalog_source();
-        assert!(matches!(source.cached("storytold/photocraft", true), Some(LatestRelease::Found(release)) if release.tag == "v0.24.0-rc.1"));
-        assert_eq!(source.cached("storytold/unlisted", false), Some(LatestRelease::RateLimited));
+        assert!(matches!(source.cached("sankasi/app", true), Some(LatestRelease::Found(release)) if release.tag == "v0.24.0-rc.1"));
+        assert_eq!(source.cached("sankasi/unlisted", false), Some(LatestRelease::RateLimited));
     }
 
     #[trial]
     fn tags_quota_and_saving_are_the_fallbacks_business() {
         let source = catalog_source();
-        assert_eq!(source.newest_tag("storytold/photocraft").as_deref(), Some("v9.9.9"));
+        assert_eq!(source.newest_tag("sankasi/app").as_deref(), Some("v9.9.9"));
         assert_eq!(source.rate_limited_until(), Some(42));
         source.save();
     }
@@ -366,6 +366,6 @@ pub(crate) mod tests {
         let source = CatalogSource::new(Http::new("craft-update-test/0.0").expect("an HTTP client"), Fallback);
         let stale = crate::catalog::tests::sample_toml().replace("2026-11-26T21:00:00Z", "2020-01-01T00:00:00Z");
         *source.cached.lock().expect("lock") = Some(crate::catalog::tests::signed(&stale));
-        assert_eq!(source.cached("storytold/photocraft", false), Some(LatestRelease::RateLimited));
+        assert_eq!(source.cached("sankasi/app", false), Some(LatestRelease::RateLimited));
     }
 }

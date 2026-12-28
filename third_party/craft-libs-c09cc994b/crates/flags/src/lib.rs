@@ -1,6 +1,6 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
-//! Feature flags shared by the Craft apps and the ArtCraft Launcher.
+//! Feature flags shared by the Craft apps and the Sankasi.
 //!
 //! A flag lets a feature land on `main` and ship in every app while it stays off until a person
 //! (or a release) turns it on. Every flag is **off by default**. One per-user file holds the

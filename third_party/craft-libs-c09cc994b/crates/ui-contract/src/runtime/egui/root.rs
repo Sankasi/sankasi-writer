@@ -91,6 +91,9 @@ pub(crate) fn copy_image(ctx: &Context, image: ColorImage) {
 
 /// Asks the platform to open `url` through the running pass's output.
 pub(crate) fn open_url(ctx: &Context, url: &str, new_tab: bool) {
+    if !crate::runtime::open::url_allowed(url) {
+        return;
+    }
     if let Some(Held::Url(url, new_tab)) = hold(ctx, Held::Url(url.to_owned(), new_tab)) {
         ctx.open_url(if new_tab { egui::OpenUrl::new_tab(url) } else { egui::OpenUrl::same_tab(url) });
     }

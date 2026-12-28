@@ -140,16 +140,8 @@ impl<'a> AppearancePage<'a> {
             if let Some(mode) = pick(ui, &words.mode, "mode", mode, &modes) {
                 now.mode = Some(mode);
             }
-            for dark in [false, true] {
-                let (title, chosen) = if dark { (&words.dark_theme, &shown.theme_dark) } else { (&words.light_theme, &shown.theme_light) };
-                let favorites = can_favorite.then_some(favorites);
-                let row = ChipRow { title, dark, active: dark == dark_active, chosen: chosen.as_ref(), themes: &themes, favorites, words: &words };
-                let (picked, flipped) = row.show(ui);
-                if let Some(id) = picked {
-                    *(if dark { &mut now.theme_dark } else { &mut now.theme_light }) = Some(id);
-                }
-                toggled = toggled.take().or(flipped);
-            }
+            // Sankasi: no theme chip rows; the mode row above is the choice.
+            let _ = (&themes, &favorites, can_favorite, dark_active, &mut toggled);
             if size {
                 let sizes = [Entry::new(Size::Compact, words.compact.clone()), Entry::new(Size::Comfortable, words.comfortable.clone())];
                 if let Some(size) = pick(ui, &words.size, "size", shown.size.unwrap_or_default(), &sizes) {

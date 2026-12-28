@@ -389,12 +389,12 @@ mod tests {
             repo: "owner/test".into(),
             revision: "1".into(),
             license: "MIT".into(),
-            source_url: "https://huggingface.co/owner/test".into(),
+            source_url: "https://sankasi.invalid/owner/test".into(),
             files: vec![ModelFile {
                 name: "model.bin".into(),
                 bytes: body.len() as u64,
                 sha256: sha256_hex(body),
-                url: "https://huggingface.co/owner/test/model.bin".into(),
+                url: "https://sankasi.invalid/owner/test/model.bin".into(),
             }],
         }
     }
@@ -409,7 +409,7 @@ mod tests {
     fn a_download_without_consent_opens_no_transport_and_creates_nothing() {
         let dir = tempfile::tempdir().expect("tempdir");
         let manifest = manifest(b"weights");
-        let transport = FakeTransport::new(&[("https://huggingface.co/owner/test/model.bin", b"weights")]);
+        let transport = FakeTransport::new(&[("https://sankasi.invalid/owner/test/model.bin", b"weights")]);
         let target = dir.path().join("model");
         for consent in [Consent::new(), {
             let mut consent = Consent::new();
@@ -427,7 +427,7 @@ mod tests {
         let dir = tempfile::tempdir().expect("tempdir");
         let manifest = manifest(b"weights");
         let consent = accepted(&manifest);
-        let transport = FakeTransport::new(&[("https://huggingface.co/owner/test/model.bin", b"weights")]);
+        let transport = FakeTransport::new(&[("https://sankasi.invalid/owner/test/model.bin", b"weights")]);
         let target = dir.path().join("model");
         let mut seen = Vec::new();
         download_with(&consent, &manifest, &target, &transport, &mut |done, total| seen.push((done, total))).unwrap_or(());
@@ -459,7 +459,7 @@ mod tests {
         let dir = tempfile::tempdir().expect("tempdir");
         let manifest = manifest(body);
         let consent = accepted(&manifest);
-        let transport = FakeTransport::new(&[("https://huggingface.co/owner/test/model.bin", server)]);
+        let transport = FakeTransport::new(&[("https://sankasi.invalid/owner/test/model.bin", server)]);
         let target = dir.path().join("model");
         let result = download_with(&consent, &manifest, &target, &transport, &mut |_, _| {});
         let parts: Vec<_> = std::fs::read_dir(&target)
@@ -490,7 +490,7 @@ mod tests {
         let dir = tempfile::tempdir().expect("tempdir");
         let manifest = manifest(b"weights");
         let consent = accepted(&manifest);
-        let transport = FakeTransport::new(&[("https://huggingface.co/owner/test/model.bin", b"weights")]);
+        let transport = FakeTransport::new(&[("https://sankasi.invalid/owner/test/model.bin", b"weights")]);
         let target = dir.path().join("model");
         std::fs::create_dir_all(&target).expect("mkdir");
         let held = DirectoryLock::acquire(&target).expect("the first install takes the lock");
@@ -509,7 +509,7 @@ mod tests {
         let dir = tempfile::tempdir().expect("tempdir");
         let manifest = manifest(b"weights");
         let consent = accepted(&manifest);
-        let transport = FakeTransport::new(&[("https://huggingface.co/owner/test/model.bin", b"weights")]);
+        let transport = FakeTransport::new(&[("https://sankasi.invalid/owner/test/model.bin", b"weights")]);
         let target = dir.path().join("model");
         std::fs::create_dir_all(&target).expect("mkdir");
         std::fs::write(target.join(LOCK), b"").expect("write");
@@ -534,7 +534,7 @@ mod tests {
         let body = b"weights";
         let manifest = manifest(body);
         let consent = accepted(&manifest);
-        let transport = FakeTransport::new(&[("https://huggingface.co/owner/test/model.bin", body)]);
+        let transport = FakeTransport::new(&[("https://sankasi.invalid/owner/test/model.bin", body)]);
         let target = dir.path().join("model");
         std::fs::create_dir_all(&target).expect("mkdir");
         // A file named the way the old shared scheme named temporaries: another call may own it.
@@ -551,7 +551,7 @@ mod tests {
         let dir = tempfile::tempdir().expect("tempdir");
         let manifest = manifest(b"weights");
         let consent = accepted(&manifest);
-        let transport = FakeTransport::new(&[("https://huggingface.co/owner/test/model.bin", b"weights")]);
+        let transport = FakeTransport::new(&[("https://sankasi.invalid/owner/test/model.bin", b"weights")]);
         let target = dir.path().join("model");
         std::fs::create_dir_all(&target).unwrap_or(());
         std::fs::write(target.join("outside"), b"untouched").unwrap_or(());

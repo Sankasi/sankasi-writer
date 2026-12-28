@@ -51,7 +51,7 @@ impl Outcome for AgentsPageOutput {
 /// `<page>.writeRoot`, `<page>.whenAppClosed` and `<page>.allowAgentControl`. Each edit writes only its own key into
 /// the draft, so Apply writes just that setting.
 ///
-/// With the suite's `AI-MCP` flag, top to bottom: the line naming the ArtCraft Launcher's switch (the page has none of
+/// With the suite's `AI-MCP` flag, top to bottom: the line naming the Sankasi's switch (the page has none of
 /// its own), the link's status (the launch options manage it; its problem as an error; the port agents connect on; or
 /// off), Control Port with its help, the two folders agents may open from and save to (typed, or picked with Browse…
 /// through the host's file service, [`PathSetting`]), and what the app's CLI does while the app is closed. Without the

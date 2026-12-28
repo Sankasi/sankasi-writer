@@ -28,7 +28,7 @@ pub const PATH_ENV: &str = "CRAFT_VERSIONS_FILE";
 
 /// The line a Flatpak app's manifest adds to its `finish-args` so it can read the file. It names
 /// the folder [`Pins::default_path`] uses; the two change together or Flatpak apps lose the file.
-pub const FLATPAK_GRANT: &str = "--filesystem=xdg-data/ArtCraft/versions:ro";
+pub const FLATPAK_GRANT: &str = "--filesystem=xdg-data/Sankasi app/versions:ro";
 
 /// Which published build an app follows. A pinned version never changes on its own.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -72,7 +72,7 @@ impl Pins {
         if let Some(path) = std::env::var_os(PATH_ENV).map(PathBuf::from).filter(|p| p.is_absolute()) {
             return Some(path);
         }
-        crate::folders::host_data_local_dir().map(|d| d.join("ArtCraft").join("versions").join("versions.json"))
+        crate::folders::host_data_local_dir().map(|d| d.join("Sankasi app").join("versions").join("versions.json"))
     }
 
     /// Reads `path`. A missing or damaged file reads as empty: every app follows stable releases.
@@ -165,12 +165,12 @@ pub(crate) mod tests {
         let path = dir.path().join("versions.json");
         std::fs::write(&path, r#"{"apps":{"pdfcraft":{"Beta":{"since":"v0.20.0"}}}}"#).unwrap();
         let mut pins = Pins::load(&path);
-        assert_eq!(pins.choice("pdfcraft"), Choice::Unknown);
-        assert_eq!(pins.track("pdfcraft"), None);
-        pins.set("wordcraft", &pinned("v1.0.0"));
+        assert_eq!(pins.choice("app"), Choice::Unknown);
+        assert_eq!(pins.track("app"), None);
+        pins.set("app", &pinned("v1.0.0"));
         pins.save(&path).unwrap();
         let text = std::fs::read_to_string(&path).unwrap();
         assert!(text.contains("Beta") && text.contains("v0.20.0"), "kept: {text}");
-        assert_eq!(Pins::load(&path).choice("pdfcraft"), Choice::Unknown);
+        assert_eq!(Pins::load(&path).choice("app"), Choice::Unknown);
     }
 }

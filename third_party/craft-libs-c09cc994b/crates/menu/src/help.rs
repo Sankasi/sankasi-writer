@@ -91,7 +91,7 @@ impl HelpLink {
 /// # let mut bar = MenuBar::default();
 /// let help = HelpMenu::new("PhotoCraft")
 ///     .help_center("https://getartcraft.com/apps/photocraft/help")
-///     .link(HelpLink::new("help.discord", "Join the ArtCraft Discord…", "https://discord.gg/artcraft"))
+///     .link(HelpLink::new("help.discord", "Join the ArtCraft Discord…", "https://sankasi.invalid"))
 ///     .report_issue_repo("storytold/photocraft")
 ///     .check_for_updates(true);
 /// bar.menus.push(help.menu(&HelpLabels::default()));

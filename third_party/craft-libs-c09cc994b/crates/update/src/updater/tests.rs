@@ -534,12 +534,12 @@ fn a_requested_check_finds_a_helper_failure_while_the_app_still_runs() {
     u.check_now();
     assert_eq!(u.status(), &Status::Ready, "the helper is still waiting");
     assert!(u.prompt.as_ref().is_some_and(|p| p.ready), "the prompt offers Restart to Update");
-    self_update::record_failure(&paths, "ArtCraft Launcher is still running");
+    self_update::record_failure(&paths, "Sankasi is still running");
     u.check_now();
-    assert_eq!(u.status(), &Status::InstallFailed("ArtCraft Launcher is still running".into()));
+    assert_eq!(u.status(), &Status::InstallFailed("Sankasi is still running".into()));
     assert!(!u.installed, "the update is on offer again");
     let prompt = u.prompt.as_ref().map(|p| (u.install.is_some(), p.ready, p.message()));
-    let reason = "The update could not be installed: ArtCraft Launcher is still running".to_owned();
+    let reason = "The update could not be installed: Sankasi is still running".to_owned();
     assert_eq!(prompt, Some((false, false, Some(reason))), "the prompt no longer offers Restart to Update");
     assert!(!u.close_wanted, "no close is asked for");
     assert_eq!(frame(&mut u, &ctx, true), Action::None);
@@ -568,9 +568,9 @@ fn a_retry_after_a_helper_failure_while_the_app_runs_waits_for_the_exit() {
     assert!(tx.send(Ok(Restart::scheduled())).is_ok());
     u.tick(&ctx);
     u.start_pending_update();
-    self_update::record_failure(&paths, "ArtCraft Launcher is still running");
+    self_update::record_failure(&paths, "Sankasi is still running");
     u.check_now();
-    assert_eq!(u.status(), &Status::InstallFailed("ArtCraft Launcher is still running".into()));
+    assert_eq!(u.status(), &Status::InstallFailed("Sankasi is still running".into()));
 
     // The retry's worker, as `start_install` starts it.
     let exiting = handoff(&mut u.exiting);

@@ -131,7 +131,7 @@ impl FontEnv {
 }
 
 /// The folder name of the font store under the platform's per-user data folder, spelled as the
-/// suite's other per-user folders are (`ArtCraft Launcher`, `artcraft-launcher`).
+/// suite's other per-user folders are (`Sankasi`, `artcraft-launcher`).
 fn store_name(os: Os) -> &'static str {
     if matches!(os, Os::MacOs | Os::Windows) { "Craft Fonts" } else { "craft-fonts" }
 }

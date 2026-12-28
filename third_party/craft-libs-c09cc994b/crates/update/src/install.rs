@@ -225,7 +225,7 @@ pub(crate) fn bind_artifact_version(app: &App, release: &Release, asset: &Asset)
     Ok(())
 }
 
-/// The last check before any bytes are fetched (storytold/craft-launcher#764): the link must be
+/// The last check before any bytes are fetched (sankasi/craft-launcher#764): the link must be
 /// exactly the GitHub download for this release's tag and this asset's name in the release's
 /// repository ([`Release::repo`], else the app's own), whichever converter (API, feed or
 /// `SHA256SUMS.txt`) built the asset, and so must the link of the release's `SHA256SUMS.txt` that
@@ -322,7 +322,7 @@ fn selected_folder(folder: &str, writable: bool) -> Result<PathBuf, String> {
     }
     if writable {
         let probe = path.join(format!(
-            ".artcraft-launcher-write-test-{}-{}",
+            ".app-launcher-write-test-{}-{}",
             std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos())
         ));
@@ -689,7 +689,7 @@ fn prepare_home(home: &Path) {
 /// The start of the name of the folder [`staging_dir`] makes. Six random letters and digits
 /// follow it.
 #[cfg(target_os = "linux")]
-const STAGING: &str = ".artcraft-launcher-";
+const STAGING: &str = ".app-launcher-";
 
 /// A new folder of our own inside `dir`, removed when dropped: a predictable name there may be
 /// the user's.
@@ -714,7 +714,7 @@ fn swap_into_place_via(staged: &Path, dest: &Path, rename: impl Fn(&Path, &Path)
     let backup = if dest.exists() {
         let parent = dest.parent().ok_or("the installed app has no parent folder")?;
         let backup = tempfile::Builder::new()
-            .prefix(".artcraft-launcher-backup-")
+            .prefix(".app-launcher-backup-")
             .tempdir_in(parent)
             .map_err(|e| format!("couldn't create a backup folder in {} ({e})", parent.display()))?;
         rename(dest, &backup.path().join("old")).map_err(|e| format!("couldn't move the old copy aside ({e})"))?;

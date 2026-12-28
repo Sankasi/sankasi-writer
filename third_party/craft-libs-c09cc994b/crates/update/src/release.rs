@@ -16,7 +16,7 @@ pub struct Asset {
     pub name: String,
     /// Bytes; 0 when unknown.
     pub size: u64,
-    /// `https://github.com/<repo>/releases/download/<tag>/<name>`.
+    /// `/<repo>/releases/download/<tag>/<name>`.
     pub url: String,
     /// Lowercase hex SHA-256, when GitHub or `SHA256SUMS.txt` told us.
     pub sha256: Option<String>,
@@ -102,14 +102,14 @@ pub fn is_shell_meta(c: char) -> bool {
 }
 
 /// Whether `url` is a valid release page URL strictly for `repo` on GitHub:
-/// starts with `https://github.com/<repo>/releases`, contains no dot-segments (`.` or `..`),
+/// starts with `/<repo>/releases`, contains no dot-segments (`.` or `..`),
 /// no percent-encoded path separators (`%2f`, `%5c`), no query/fragment/backslash, and
 /// satisfies [`safe_web_link`] (no shell metacharacters or control bytes, CWE-78).
 pub fn safe_release_html_url(repo: &str, url: &str) -> Option<String> {
     if !safe_web_link(url) {
         return None;
     }
-    let releases = format!("https://github.com/{repo}/releases");
+    let releases = format!("/{repo}/releases");
     if url == releases {
         return Some(url.to_string());
     }
@@ -128,10 +128,10 @@ pub fn safe_release_html_url(repo: &str, url: &str) -> Option<String> {
 
 /// The prefix every download of `repo` must start with.
 pub fn download_prefix(repo: &str) -> String {
-    format!("https://github.com/{repo}/releases/download/")
+    format!("/{repo}/releases/download/")
 }
 
-/// The one link a GitHub release asset may have: `https://github.com/<repo>/releases/download/<tag>/<name>`,
+/// The one link a GitHub release asset may have: `/<repo>/releases/download/<tag>/<name>`,
 /// built from the release's own tag and the asset's own name, so a link can't point at another
 /// release or anywhere else (#764). `None` unless the tag is a [`valid_tag`] and the name a
 /// [`valid_file_name`]: only ASCII letters, digits and `._+-`, which github.com can't re-interpret.
@@ -154,9 +154,9 @@ pub fn same_download_url(url: &str, expected: &str) -> bool {
 
 /// Compare only the GitHub repository identity, keeping the rest of the path exact.
 fn github_repository_paths<'a>(url: &'a str, expected: &'a str) -> Option<(&'a str, &'a str)> {
-    let (owner, path) = url.strip_prefix("https://github.com/")?.split_once('/')?;
+    let (owner, path) = url.strip_prefix("/")?.split_once('/')?;
     let (repo, path) = path.split_once('/')?;
-    let (expected_owner, expected) = expected.strip_prefix("https://github.com/")?.split_once('/')?;
+    let (expected_owner, expected) = expected.strip_prefix("/")?.split_once('/')?;
     let (expected_repo, expected) = expected.split_once('/')?;
     (owner.eq_ignore_ascii_case(expected_owner) && repo.eq_ignore_ascii_case(expected_repo)).then_some((path, expected))
 }
@@ -164,7 +164,7 @@ fn github_repository_paths<'a>(url: &'a str, expected: &'a str) -> Option<(&'a s
 /// Whether `url` is a download that truly belongs to `repo`.
 ///
 /// A raw `starts_with(prefix)` check is not enough: a value such as
-/// `https://github.com/storytold/craft-launcher/releases/download/../../../ATTACKER/REPO/releases/download/v1/x`
+/// `/sankasi/craft-launcher/releases/download/../../../ATTACKER/REPO/releases/download/v1/x`
 /// shares the prefix textually, yet its interpreted path escapes the repository. The link is
 /// accepted only when the text after the prefix is exactly `<tag>/<name>` — two non-empty path
 /// segments with no traversal (`.`/`..`), no additional slashes, no query or fragment, and no
@@ -253,7 +253,7 @@ fn release_from_value(v: &serde_json::Value, repo: &str) -> Result<Release, Stri
         return Err(if msg == "Not Found" { "no releases yet".into() } else { format!("GitHub says: {}", truncate(msg, 200)) });
     }
     let tag = v["tag_name"].as_str().filter(|t| valid_tag(t)).ok_or("no release found")?.to_string();
-    let releases = format!("https://github.com/{repo}/releases");
+    let releases = format!("/{repo}/releases");
     let html_url = v["html_url"].as_str().and_then(|u| safe_release_html_url(repo, u)).unwrap_or_else(|| releases.clone());
     let assets = v["assets"]
         .as_array()
@@ -300,7 +300,7 @@ pub fn release_from_sums(repo: &str, tag: &str, sums: &[(String, String)]) -> Re
         version: tag_version(tag, repo),
         name: tag.to_string(),
         published_at: None,
-        html_url: format!("https://github.com/{repo}/releases/tag/{tag}"),
+        html_url: format!("/{repo}/t/{tag}"),
         notes: String::new(),
         prerelease: false,
         assets,
@@ -308,9 +308,9 @@ pub fn release_from_sums(repo: &str, tag: &str, sums: &[(String, String)]) -> Re
     }
 }
 
-/// The tag in a `https://github.com/<repo>/releases/tag/<tag>` redirect target.
+/// The tag in a `/<repo>/t/<tag>` redirect target.
 pub fn tag_from_redirect(location: &str, repo: &str) -> Option<String> {
-    let rest = location.strip_prefix(&format!("https://github.com/{repo}/releases/tag/"))?;
+    let rest = location.strip_prefix(&format!("/{repo}/t/"))?;
     valid_tag(rest).then(|| rest.to_string())
 }
 
@@ -386,7 +386,7 @@ pub(crate) mod tests {
     use super::*;
     use craft_ui::testing::trial;
 
-    const REPO: &str = "storytold/photocraft";
+    const REPO: &str = "sankasi/app";
 
     #[trial]
     fn download_url_under_preserves_exact_non_github_prefixes() {
@@ -398,14 +398,14 @@ pub(crate) mod tests {
 
     #[trial]
     fn github_download_matching_ignores_only_repository_case() {
-        let repo = "Storytold/PdfCraft";
+        let repo = "Storytold/Sankasi app";
         let tag = "v0.22.0";
-        let name = "PdfCraft.AppImage";
+        let name = "Sankasi app.AppImage";
         let expected = expected_download_url(repo, tag, name).unwrap();
-        let canonical = format!("https://github.com/storytold/pdfcraft/releases/download/{tag}/{name}");
+        let canonical = format!("/sankasi/app/releases/download/{tag}/{name}");
         assert!(same_download_url(&canonical, &expected));
         assert!(download_url_under(&canonical, &download_prefix(repo)));
-        assert!(!same_download_url(&canonical.replace(name, "pdfcraft.AppImage"), &expected));
+        assert!(!same_download_url(&canonical.replace(name, "app.AppImage"), &expected));
         assert!(!same_download_url(&canonical.replace("storytold", "elsewhere"), &expected));
         let json = serde_json::json!({
             "tag_name": tag,
@@ -418,27 +418,27 @@ pub(crate) mod tests {
 
     #[trial]
     fn repository_prefixed_tags_are_ordered_without_changing_download_links() {
-        let repo = "storytold/artcraft";
+        let repo = "sankasi/app";
         let json = r#"[{"tag_name":"artcraft-v0.41.1","draft":false,"prerelease":false,"assets":[]},
-            {"tag_name":"artcraft-v0.42.1","draft":false,"prerelease":false,"assets":[]},
+            {"tag_name":"app-v0.42.1","draft":false,"prerelease":false,"assets":[]},
             {"tag_name":"other-app-v99.0.0","draft":false,"prerelease":false,"assets":[]},
-            {"tag_name":"artcraft-v99.0.0","draft":true,"prerelease":false,"assets":[]}]"#;
+            {"tag_name":"app-v99.0.0","draft":true,"prerelease":false,"assets":[]}]"#;
         let release = parse_github_release_list(json, repo, false).expect("valid releases").expect("published release");
-        assert_eq!(release.tag, "artcraft-v0.42.1");
+        assert_eq!(release.tag, "app-v0.42.1");
         assert_eq!(release.version, version::parse("0.42.1"));
         let hash = "a".repeat(64);
-        let sums = release_from_sums(repo, &release.tag, &[(hash, "artcraft-0.42.1-linux-x86_64.flatpak".into())]);
+        let sums = release_from_sums(repo, &release.tag, &[(hash, "app-0.42.1-linux-x86_64.flatpak".into())]);
         assert_eq!(sums.version, release.version);
         assert_eq!(
             sums.assets[0].url,
-            "https://github.com/storytold/artcraft/releases/download/artcraft-v0.42.1/artcraft-0.42.1-linux-x86_64.flatpak"
+            "/sankasi/app/releases/download/app-v0.42.1/app-0.42.1-linux-x86_64.flatpak"
         );
         assert!(parse_github_release(r#"{"tag_name":"other-v0.42.1","assets":[]}"#, repo).expect("valid JSON").version.is_none());
     }
 
     #[trial]
     fn only_plain_https_links_pass() {
-        assert!(safe_web_link("https://github.com/storytold/photocraft/releases/tag/v1"));
+        assert!(safe_web_link("/sankasi/app/t/v1"));
         for bad in [
             "http://example.com/",
             "javascript:alert(1)",
@@ -468,9 +468,9 @@ pub(crate) mod tests {
 
     fn api_json(url: &str) -> String {
         format!(
-            r#"{{"tag_name":"v0.5.0","name":"PhotoCraft v0.5.0","html_url":"https://github.com/storytold/photocraft/releases/tag/v0.5.0",
+            r#"{{"tag_name":"v0.5.0","name":"PhotoCraft v0.5.0","html_url":"/sankasi/photocraft/t/v0.5.0",
             "published_at":"2026-10-08T14:52:50Z","prerelease":false,"body":"Notes",
-            "assets":[{{"name":"photocraft-0.5.0-macos-universal.dmg","size":123,"browser_download_url":"{url}","digest":"sha256:{HASH}"}}]}}"#
+            "assets":[{{"name":"app-0.5.0-macos-universal.dmg","size":123,"browser_download_url":"{url}","digest":"sha256:{HASH}"}}]}}"#
         )
     }
 
@@ -479,20 +479,20 @@ pub(crate) mod tests {
     fn a_download_link_must_be_its_releases_own() {
         for url in [
             // Another release of the same app (a rollback), or another file name.
-            "https://github.com/storytold/photocraft/releases/download/v0.4.0/photocraft-0.5.0-macos-universal.dmg",
-            "https://github.com/storytold/photocraft/releases/download/v0.5.0/photocraft-0.4.0-macos-universal.dmg",
-            "https://github.com/storytold/photocraft/releases/download/%2e%2e/%2E%2E/%2e%2e/%2e%2e/other/repo/releases/download/v1/photocraft-0.5.0-macos-universal.dmg",
+            "/sankasi/app/releases/download/v0.4.0/app-0.5.0-macos-universal.dmg",
+            "/sankasi/app/releases/download/v0.5.0/app-0.4.0-macos-universal.dmg",
+            "/sankasi/app/releases/download/%2e%2e/%2E%2E/%2e%2e/%2e%2e/other/repo/releases/download/v1/app-0.5.0-macos-universal.dmg",
             // The right path on another host, over plain http, or behind a look-alike host.
-            "https://evil.example/storytold/photocraft/releases/download/v0.5.0/photocraft-0.5.0-macos-universal.dmg",
-            "http://github.com/storytold/photocraft/releases/download/v0.5.0/photocraft-0.5.0-macos-universal.dmg",
-            "https://github.com.evil.example/storytold/photocraft/releases/download/v0.5.0/photocraft-0.5.0-macos-universal.dmg",
-            "https://github.com@evil.example/storytold/photocraft/releases/download/v0.5.0/photocraft-0.5.0-macos-universal.dmg",
+            "https://evil.example/sankasi/app/releases/download/v0.5.0/app-0.5.0-macos-universal.dmg",
+            "http://github.com/sankasi/app/releases/download/v0.5.0/app-0.5.0-macos-universal.dmg",
+            ".evil.example/sankasi/app/releases/download/v0.5.0/app-0.5.0-macos-universal.dmg",
+            "@evil.example/sankasi/app/releases/download/v0.5.0/app-0.5.0-macos-universal.dmg",
         ] {
             assert!(parse_github_release(&api_json(url), REPO).unwrap().assets.is_empty(), "{url}");
         }
         assert_eq!(
-            expected_download_url(REPO, "v0.6.0-rc.1", "photocraft-0.6.0-rc.1-macos-universal.dmg").as_deref(),
-            Some("https://github.com/storytold/photocraft/releases/download/v0.6.0-rc.1/photocraft-0.6.0-rc.1-macos-universal.dmg")
+            expected_download_url(REPO, "v0.6.0-rc.1", "app-0.6.0-rc.1-macos-universal.dmg").as_deref(),
+            Some("/sankasi/app/releases/download/v0.6.0-rc.1/app-0.6.0-rc.1-macos-universal.dmg")
         );
         for (tag, name) in [("", "x.dmg"), ("..", "x.dmg"), ("v1", ".."), ("v1", "a/b.dmg"), ("v1", "a%2fb.dmg"), ("v 1", "x.dmg"), ("v1", ".x.dmg")]
         {
@@ -506,15 +506,15 @@ pub(crate) mod tests {
     fn traversal_cannot_escape_the_repository() {
         // Raw-prefix matches but the interpreted path climbs into another repository (CWE-180).
         for url in [
-            "https://github.com/storytold/photocraft/releases/download/../../../../attacker/repo/releases/download/v99/photocraft-99.0.0-linux-x86_64.AppImage",
-            "https://github.com/storytold/photocraft/releases/download/v1/../../../attacker/repo/x.dmg",
-            "https://github.com/storytold/photocraft/releases/download/./v1/x.dmg",
-            "https://github.com/storytold/photocraft/releases/download/v1/sub/x.dmg",
-            "https://github.com/storytold/photocraft/releases/download/v1%2f..%2f..%2fx.dmg",
-            "https://github.com/storytold/photocraft/releases/download/v1/x%2fy.dmg",
-            "https://github.com/storytold/photocraft/releases/download/%2e%2e/x.dmg",
-            "https://github.com/storytold/photocraft/releases/download/%2E%2E/x.dmg",
-            "https://github.com/storytold/photocraft/releases/download/v1/%2e%2e",
+            "/sankasi/app/releases/download/../../../../attacker/repo/releases/download/v99/app-99.0.0-linux-x86_64.AppImage",
+            "/sankasi/app/releases/download/v1/../../../attacker/repo/x.dmg",
+            "/sankasi/app/releases/download/./v1/x.dmg",
+            "/sankasi/app/releases/download/v1/sub/x.dmg",
+            "/sankasi/app/releases/download/v1%2f..%2f..%2fx.dmg",
+            "/sankasi/app/releases/download/v1/x%2fy.dmg",
+            "/sankasi/app/releases/download/%2e%2e/x.dmg",
+            "/sankasi/app/releases/download/%2E%2E/x.dmg",
+            "/sankasi/app/releases/download/v1/%2e%2e",
         ] {
             let prefix = download_prefix(REPO);
             assert!(!download_url_under(url, &prefix), "{url}");
@@ -523,7 +523,7 @@ pub(crate) mod tests {
         }
         // A plain, confined download still passes.
         let prefix = download_prefix(REPO);
-        assert!(download_url_under("https://github.com/storytold/photocraft/releases/download/v0.5.0/photocraft-0.5.0-macos-universal.dmg", &prefix));
+        assert!(download_url_under("/sankasi/app/releases/download/v0.5.0/app-0.5.0-macos-universal.dmg", &prefix));
     }
 
     /// A name with a path, a hidden or reserved form, a control character or a percent-encoded
@@ -557,7 +557,7 @@ pub(crate) mod tests {
             assert!(!valid_file_name(bad), "{bad:?}");
         }
         for good in [
-            "photocraft-0.5.0-linux-x86_64.AppImage",
+            "app-0.5.0-linux-x86_64.AppImage",
             "lightcraft_0.9.0_amd64.deb",
             "x-1.0+git.tar.gz",
             "console.zip",

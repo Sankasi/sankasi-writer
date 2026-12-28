@@ -1,4 +1,4 @@
-//! The ArtCraft Launcher's switch for one app, behind the suite's `AI-MCP` flag.
+//! The Sankasi's switch for one app, behind the suite's `AI-MCP` flag.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Weak};
@@ -73,14 +73,14 @@ impl AgentSwitch {
                 let now = probe();
                 let Some(seen) = seen.upgrade() else { return };
                 if seen.swap(now, Ordering::Relaxed) != now {
-                    log::info!("ArtCraft Launcher: agents {}", if now { "on" } else { "off" });
+                    log::info!("Sankasi: agents {}", if now { "on" } else { "off" });
                     wake();
                 }
             }
         });
         // Without a thread a later "off" in the launcher would never be seen: agents stay out.
         if let Err(e) = started {
-            log::warn!("couldn't watch the ArtCraft Launcher's agents switch, so agents stay off: {e}");
+            log::warn!("couldn't watch the Sankasi's agents switch, so agents stay off: {e}");
             on.store(false, Ordering::Relaxed);
         }
         Self { mcp_flag, on }

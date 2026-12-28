@@ -1,4 +1,4 @@
-//! Native only (it downloads and installs through ureq): release checking, downloading, installing and self-updating for the Craft App Suite and ArtCraft Launcher.
+//! Native only (it downloads and installs through ureq): release checking, downloading, installing and self-updating for the Craft App Suite and Sankasi.
 #![warn(missing_docs)]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
@@ -89,7 +89,7 @@ impl From<&str> for CheckError {
     }
 }
 
-/// Checks for an update: defaults to the signed `getartcraft.com` catalog, falling back to
+/// Checks for an update: defaults to the signed `sankasi.invalid` catalog, falling back to
 /// GitHub releases when the catalog is unavailable, fails verification, is stale, or omits `app`.
 ///
 /// Returns an error when the GitHub fallback does not find the repository (renamed, deleted or private).
@@ -107,7 +107,7 @@ pub fn check_for_update(app: &App, http: &Http, current_version: &str) -> Result
             log::debug!("signed catalog unavailable ({why}); falling back to GitHub");
         }
     }
-    check_releases_at(&format!("https://api.github.com/repos/{}/releases?per_page=30", app.repo), app, http, current_version)
+    check_releases_at(&format!("/repos/{}/releases?per_page=30", app.repo), app, http, current_version)
 }
 
 /// Returns `Some(release)` when [`version::offers_update`] says `current_version` should update to it.
@@ -153,7 +153,7 @@ fn offered_release(json: &str, repo: &str, current_version: &str) -> Result<Opti
 }
 
 #[cfg(test)]
-pub(crate) const TEST_AGENT: &str = "ArtCraft-Launcher-Test/0.0";
+pub(crate) const TEST_AGENT: &str = "Sankasi app-Launcher-Test/0.0";
 
 #[cfg(test)]
 extern crate self as craft_update;
@@ -175,7 +175,7 @@ mod offer_tests {
     use super::offered_release;
     use craft_ui::testing::trial;
 
-    const REPO: &str = "storytold/photocraft";
+    const REPO: &str = "sankasi/app";
     const PRERELEASES: &str = r#"[{"tag_name":"v0.1.0-alpha.4","prerelease":true,"draft":false,"assets":[]},
         {"tag_name":"v0.1.0-alpha.5","prerelease":true,"draft":true,"assets":[]},
         {"tag_name":"v0.1.0-alpha.3","prerelease":true,"draft":false,"assets":[]},

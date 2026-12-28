@@ -3,7 +3,7 @@
 //! browser's contrast and motion media queries on the web.
 //!
 //! Derived from PdfCraft's activation-safe subscription and GNOME schema fallback,
-//! CADCraft's BSD support, and ArtCraft Launcher's ReadOne/Read compatibility.
+//! CADCraft's BSD support, and Sankasi's ReadOne/Read compatibility.
 //! Palettes, manual choices and the fallback when no preference exists belong to the host.
 mod reader;
 pub use reader::{Reading, SystemReader};

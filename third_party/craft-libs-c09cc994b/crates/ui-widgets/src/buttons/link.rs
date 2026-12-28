@@ -201,6 +201,10 @@ impl Component for Link {
     }
 
     fn measure(&mut self, cx: &MeasureCx<'_, Self>) -> Vec2 {
+        // Sankasi: a link to a page the app may not open takes no room and shows nothing.
+        if self.url.as_deref().is_some_and(|u| !crate::runtime::open::url_allowed(u)) {
+            return Vec2::ZERO;
+        }
         let around = self.around(|label| cx.env.resolve(label));
         let run = self.run(cx.style, cx.resolved.label, stretches(&around));
         // At its least a link that elides is at its readable least.

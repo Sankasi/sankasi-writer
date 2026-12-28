@@ -29,7 +29,7 @@ pub fn nightly_flatpak_id(app_id: &str) -> String {
 
 /// Resolves the deterministic per-OS canonical nightly profile root for `app_id`.
 ///
-/// Both direct nightly launches and ArtCraft Launcher share this default location so users
+/// Both direct nightly launches and Sankasi share this default location so users
 /// keep one consistent nightly profile regardless of how they opened the app:
 /// - Inside a Nightly Flatpak (`FLATPAK_ID == nightly_flatpak_id(app_id)`):
 ///   `${XDG_DATA_HOME:-$HOME/.local/share}/<nightly_package_id>`
@@ -41,7 +41,7 @@ pub fn canonical_profile_root(app_id: &str) -> Result<PathBuf, ProfileError> {
     canonical_profile_root_with_env(app_id, &SystemEnv)
 }
 
-/// Builds the CLI argument vector for launching a nightly app from ArtCraft Launcher:
+/// Builds the CLI argument vector for launching a nightly app from Sankasi:
 /// `["--launch-profile", "nightly-v1", "--profile-root", <profile_root>, "--", <user_args...>]`.
 pub fn launch_arguments(profile_root: &Path, user_args: &[OsString]) -> Vec<OsString> {
     let mut args = Vec::with_capacity(5 + user_args.len());

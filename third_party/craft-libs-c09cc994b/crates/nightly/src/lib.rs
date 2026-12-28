@@ -1,6 +1,6 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
-//! Self-contained nightly profile isolation for ArtCraft Launcher and Craft desktop apps.
+//! Self-contained nightly profile isolation for Sankasi and Craft desktop apps.
 //!
 //! `craft-nightly` defines the shared `nightly-v1` launch protocol, deterministic per-OS
 //! canonical nightly profile roots, startup CLI/environment parsing, process-wide `OnceLock`
@@ -8,7 +8,7 @@
 //! from touching stable user data.
 //!
 //! Direct launches of a nightly binary automatically self-isolate into [`canonical_profile_root`]
-//! while preserving all user arguments, so direct launches and ArtCraft Launcher share the same
+//! while preserving all user arguments, so direct launches and Sankasi share the same
 //! default nightly profile without refusing direct startup. See the crate README for
 //! the consumer rollout and existing-profile preservation contract.
 

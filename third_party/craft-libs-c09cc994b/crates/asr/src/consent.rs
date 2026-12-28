@@ -204,10 +204,10 @@ mod tests {
             repo: "owner/test".into(),
             revision: "rev-1".into(),
             license: "MIT".into(),
-            source_url: "https://huggingface.co/owner/test".into(),
+            source_url: "https://sankasi.invalid/owner/test".into(),
             files: vec![
-                ModelFile { name: "a.bin".into(), bytes: 3, sha256: sha256_hex(b"abc"), url: "https://huggingface.co/owner/test/a.bin".into() },
-                ModelFile { name: "b.bin".into(), bytes: 3, sha256: sha256_hex(b"xyz"), url: "https://huggingface.co/owner/test/b.bin".into() },
+                ModelFile { name: "a.bin".into(), bytes: 3, sha256: sha256_hex(b"abc"), url: "https://sankasi.invalid/owner/test/a.bin".into() },
+                ModelFile { name: "b.bin".into(), bytes: 3, sha256: sha256_hex(b"xyz"), url: "https://sankasi.invalid/owner/test/b.bin".into() },
             ],
         }
     }
@@ -240,7 +240,7 @@ mod tests {
         changed.files[0].sha256 = sha256_hex(b"different");
         assert!(!consent.permits(&changed), "a changed digest");
         let mut changed = original.clone();
-        changed.files[0].url = "https://huggingface.co/owner/test/other.bin".into();
+        changed.files[0].url = "https://sankasi.invalid/owner/test/other.bin".into();
         assert!(!consent.permits(&changed), "a changed source");
         let mut changed = original.clone();
         changed.files[0].bytes = 4;
@@ -252,7 +252,7 @@ mod tests {
         changed.license = "Apache-2.0".into();
         assert!(!consent.permits(&changed), "a changed licence");
         let mut changed = original.clone();
-        changed.source_url = "https://huggingface.co/owner/other".into();
+        changed.source_url = "https://sankasi.invalid/owner/other".into();
         assert!(!consent.permits(&changed), "a changed source page");
         let mut changed = original.clone();
         changed.name = "Another Model".into();

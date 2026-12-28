@@ -268,7 +268,7 @@ fn install_flatpak_bundle_via(
 /// Opt-in OCI migration; only an absent ref permits bundle fallback.
 #[cfg(feature = "oci_migration")]
 pub fn migrate_bundle_to_oci(app: &App, installed: &Installed, expected: &super::version::Version, stop: &Stop) -> Result<bool, String> {
-    if installed.source != InstallSource::Flatpak || installed.externally_managed || !app.repo.starts_with("storytold/") {
+    if installed.source != InstallSource::Flatpak || installed.externally_managed || !app.repo.starts_with("sankasi/") {
         return Ok(false);
     }
     // Only bundle-created origins qualify; never redirect another repository's install.
@@ -317,16 +317,16 @@ pub fn migrate_bundle_to_oci(app: &App, installed: &Installed, expected: &super:
     let remote = match remote {
         Some(remote) => remote,
         None => {
-            if remotes.lines().any(|line| line.split('\t').next() == Some("artcraft-oci")) {
-                return Err("The artcraft-oci remote points to a different repository".into());
+            if remotes.lines().any(|line| line.split('\t').next() == Some("app-oci")) {
+                return Err("The app-oci remote points to a different repository".into());
             }
             // Another app's migration may add the remote first; the URL is checked below.
-            run(&["remote-add", "--if-not-exists", "artcraft-oci", "https://getartcraft.com/artcraft-oci.flatpakrepo"])?;
+            run(&["remote-add", "--if-not-exists", "app-oci", "https://sankasi.invalid/app-oci.flatpakrepo"])?;
             let remotes = run(&["remotes", "--show-disabled", "--columns=name,url"])?;
-            if !crate::packages::is_artcraft_remote("artcraft-oci", &remotes) {
-                return Err("The ArtCraft OCI descriptor configured an unexpected repository".into());
+            if !crate::packages::is_artcraft_remote("app-oci", &remotes) {
+                return Err("The Sankasi app OCI descriptor configured an unexpected repository".into());
             }
-            "artcraft-oci".to_string()
+            "app-oci".to_string()
         }
     };
     // The Version column comes from the remote's AppStream catalog, which Flatpak only fetches
@@ -346,7 +346,7 @@ pub fn migrate_bundle_to_oci(app: &App, installed: &Installed, expected: &super:
     }
     let origin = run(&["info", "--show-origin", id])?;
     if origin.trim() != remote {
-        return Err("Flatpak did not switch the installed app to the ArtCraft OCI remote".into());
+        return Err("Flatpak did not switch the installed app to the Sankasi app OCI remote".into());
     }
     Ok(true)
 }
@@ -491,7 +491,7 @@ pub fn install_appimage(
     let dest = dir.join(name);
     let ours = previous.is_some_and(|r| r.kind == PackageKind::AppImage && r.path == dest);
     if std::fs::symlink_metadata(&dest).is_ok_and(|m| m.is_dir() || !(replace || ours && m.is_file())) {
-        return Err(format!("{} already exists and wasn't installed by ArtCraft Launcher", dest.display()));
+        return Err(format!("{} already exists and wasn't installed by Sankasi", dest.display()));
     }
     clear_staging(&dir, std::time::SystemTime::now());
     let staging = super::staging_dir(&dir)?;

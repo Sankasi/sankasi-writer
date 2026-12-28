@@ -17,8 +17,8 @@ use craft_ui::testing::trial;
 /// apostrophes included, and nothing that is incomplete or unknown.
 #[trial]
 fn the_update_helper_reads_back_its_arguments() {
-    let exe = Path::new(r"C:\Users\O'Brien\AppData\Local\Programs\ArtCraft Launcher\artcraft-launcher.exe");
-    let msi = Finish::Msi(PathBuf::from(r"C:\Users\O'Brien\AppData\Local\ArtCraft Launcher\cache\artcraft-launcher-0.7.0-windows-x64.msi"));
+    let exe = Path::new(r"C:\Users\O'Brien\AppData\Local\Programs\Sankasi\artcraft-launcher.exe");
+    let msi = Finish::Msi(PathBuf::from(r"C:\Users\O'Brien\AppData\Local\Sankasi\cache\artcraft-launcher-0.7.0-windows-x64.msi"));
     let portable =
         Finish::Portable { zip: PathBuf::from(r"D:\Tools\x 1.zip"), tmp: PathBuf::from(r"D:\Tools\ArtCraftLauncherData\cache\launcher-update") };
     let quiet = Finish::QuietMsi(PathBuf::from(r"C:\Updates\a b.msi"));
@@ -49,18 +49,18 @@ fn the_update_helper_reads_back_its_arguments() {
 #[trial]
 fn the_update_helper_refuses_anything_but_the_launchers_own_update() {
     let dir = tempfile::tempdir().unwrap();
-    let folder = dir.path().join("ArtCraft Launcher");
+    let folder = dir.path().join("Sankasi");
     std::fs::create_dir_all(&folder).unwrap();
-    let exe = folder.join("artcraft-launcher.exe");
+    let exe = folder.join("app-launcher.exe");
     std::fs::write(&exe, "0.1.0").unwrap();
     std::fs::write(folder.join("portable.txt"), "").unwrap();
     let paths = Paths::under(dir.path());
     let cache = paths.cache.clone();
     std::fs::create_dir_all(paths.downloads()).unwrap();
     std::fs::create_dir_all(cache.join(HELPER_DIR)).unwrap();
-    let me = cache.join(HELPER_DIR).join("artcraft-launcher.exe");
+    let me = cache.join(HELPER_DIR).join("app-launcher.exe");
     std::fs::write(&me, "helper").unwrap();
-    let zip = paths.downloads().join("artcraft-launcher-0.2.0-windows-x64-portable.zip");
+    let zip = paths.downloads().join("app-launcher-0.2.0-windows-x64-portable.zip");
     std::fs::write(&zip, "zip").unwrap();
     let elsewhere = dir.path().join("elsewhere.zip");
     std::fs::write(&elsewhere, "zip").unwrap();
@@ -143,9 +143,9 @@ fn a_portable_update_requires_a_signed_launcher_even_without_an_mz_header() {
     use std::io::Write;
     for launcher in [None, Some(b"not a Windows program".as_slice()), Some(b"".as_slice())] {
         let dir = tempfile::tempdir().unwrap();
-        let folder = dir.path().join("ArtCraft Launcher");
+        let folder = dir.path().join("Sankasi");
         std::fs::create_dir_all(folder.join("ArtCraftLauncherData")).unwrap();
-        let exe = folder.join("artcraft-launcher.exe");
+        let exe = folder.join("app-launcher.exe");
         std::fs::write(&exe, "old launcher").unwrap();
         let settings = folder.join("ArtCraftLauncherData/settings.json");
         std::fs::write(&settings, "settings").unwrap();
@@ -154,7 +154,7 @@ fn a_portable_update_requires_a_signed_launcher_even_without_an_mz_header() {
         writer.start_file("launcher/README.md", zip::write::SimpleFileOptions::default()).unwrap();
         writer.write_all(b"new readme").unwrap();
         if let Some(body) = launcher {
-            writer.start_file("launcher/artcraft-launcher.exe", zip::write::SimpleFileOptions::default()).unwrap();
+            writer.start_file("launcher/app-launcher.exe", zip::write::SimpleFileOptions::default()).unwrap();
             writer.write_all(body).unwrap();
         }
         writer.finish().unwrap();
@@ -177,18 +177,18 @@ fn a_portable_update_requires_a_signed_launcher_even_without_an_mz_header() {
 fn a_portable_update_that_fails_part_way_puts_the_old_files_back() {
     use std::io::Write;
     let dir = tempfile::tempdir().unwrap();
-    let folder = dir.path().join("ArtCraft Launcher");
+    let folder = dir.path().join("Sankasi");
     // A folder where the zip has a file: copying it there fails after the exe was replaced.
     std::fs::create_dir_all(folder.join("NOTICE")).unwrap();
-    let exe = folder.join("artcraft-launcher.exe");
+    let exe = folder.join("app-launcher.exe");
     std::fs::write(&exe, "0.1.0").unwrap();
-    let zip = dir.path().join("artcraft-launcher-0.2.0-windows-x64-portable.zip");
+    let zip = dir.path().join("app-launcher-0.2.0-windows-x64-portable.zip");
     let mut writer = zip::ZipWriter::new(std::fs::File::create(&zip).unwrap());
     let signed_exe = std::fs::read(system_program("cmd.exe")).unwrap();
     for (name, body) in [
-        ("artcraft-launcher-0.2.0-windows-x64-portable/artcraft-launcher.exe", signed_exe.as_slice()),
-        ("artcraft-launcher-0.2.0-windows-x64-portable/README.md", b"# ArtCraft Launcher".as_slice()),
-        ("artcraft-launcher-0.2.0-windows-x64-portable/NOTICE", b"notice".as_slice()),
+        ("app-launcher-0.2.0-windows-x64-portable/app-launcher.exe", signed_exe.as_slice()),
+        ("app-launcher-0.2.0-windows-x64-portable/README.md", b"# Sankasi".as_slice()),
+        ("app-launcher-0.2.0-windows-x64-portable/NOTICE", b"notice".as_slice()),
     ] {
         writer.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
         writer.write_all(body).unwrap();
@@ -209,9 +209,9 @@ fn a_portable_update_that_fails_part_way_puts_the_old_files_back() {
 #[trial]
 fn an_installed_copy_in_a_folder_called_target_is_not_a_development_build() {
     let dir = tempfile::tempdir().unwrap();
-    let folder = dir.path().join("target").join("ArtCraft Launcher");
+    let folder = dir.path().join("target").join("Sankasi");
     std::fs::create_dir_all(&folder).unwrap();
-    let exe = folder.join("artcraft-launcher.exe");
+    let exe = folder.join("app-launcher.exe");
     std::fs::write(&exe, "MZ").unwrap();
     assert!(!is_development_build(&exe, false), "a folder named target is not a build tree");
 }
@@ -241,7 +241,7 @@ fn launcher_bundle(folder: &Path) -> PathBuf {
     let mut info = plist::Dictionary::new();
     info.insert("CFBundleIdentifier".into(), plist::Value::String(crate::suite::LAUNCHER.bundle_id()));
     plist::Value::Dictionary(info).to_file_xml(contents.join("Info.plist")).unwrap();
-    let exe = contents.join("MacOS/artcraft-launcher");
+    let exe = contents.join("MacOS/app-launcher");
     std::fs::write(&exe, b"binary").unwrap();
     exe
 }
@@ -413,11 +413,11 @@ fn a_sticky_folder_holding_a_file_the_update_replaces_refuses() {
     use std::os::unix::fs::MetadataExt;
 
     let dir = tempfile::tempdir().unwrap();
-    std::fs::write(dir.path().join("artcraft-launcher-cli"), b"binary").unwrap();
+    std::fs::write(dir.path().join("app-launcher-cli"), b"binary").unwrap();
     std::fs::write(dir.path().join("notes.txt"), b"").unwrap();
     let me = std::fs::metadata(dir.path()).unwrap().uid();
     let someone_else = me + 1;
-    let cli = |path: &Path| path.ends_with("artcraft-launcher-cli");
+    let cli = |path: &Path| path.ends_with("app-launcher-cli");
     let notes = |path: &Path| path.ends_with("notes.txt");
     let none = |_: &Path| false;
     assert!(!sticky_folder_refuses_for(dir.path(), cli, someone_else), "no sticky bit");
@@ -505,7 +505,7 @@ fn a_copy_on_a_read_only_image_gets_the_download_link() {
         return;
     }
     let _detach = Detach(mount.clone());
-    let exe = mount.join("Launcher.app/Contents/MacOS/artcraft-launcher");
+    let exe = mount.join("Launcher.app/Contents/MacOS/app-launcher");
     assert!(exe.is_file(), "the image holds the bundle");
     assert_eq!(current_at(&crate::suite::LAUNCHER, &exe, false), None);
 }
@@ -598,7 +598,7 @@ fn a_standalone_linux_copy_it_cannot_replace_gets_the_download_link() {
         return;
     }
     let dir = tempfile::tempdir().unwrap();
-    let exe = dir.path().join("artcraft-launcher");
+    let exe = dir.path().join("app-launcher");
     std::fs::write(&exe, b"binary").unwrap();
     let _guard = ModeGuard::set(dir.path(), 0o555);
     assert_eq!(current_at(&crate::suite::LAUNCHER, &exe, false), None);
@@ -648,7 +648,7 @@ fn the_outcome_of_an_update_is_read_once() {
 fn a_failure_older_than_the_running_program_is_not_reported() {
     let dir = tempfile::tempdir().unwrap();
     let paths = Paths::under(dir.path());
-    let program = dir.path().join("artcraft-launcher");
+    let program = dir.path().join("app-launcher");
     std::fs::write(&program, "program").unwrap();
     let hour = std::time::Duration::from_secs(3600);
     let set_program_time = |at| std::fs::OpenOptions::new().write(true).open(&program).unwrap().set_modified(at).unwrap();
@@ -712,7 +712,7 @@ fn a_finished_update_is_recorded_by_its_version_not_its_tag() {
 #[trial]
 fn the_cache_check_passes_before_the_cache_exists() {
     let dir = tempfile::tempdir().unwrap();
-    let exe = dir.path().join("artcraft-launcher.exe");
+    let exe = dir.path().join("app-launcher.exe");
     std::fs::write(&exe, "MZ").unwrap();
     std::fs::write(dir.path().join("portable.txt"), "").unwrap();
     let paths = Paths::for_exe(&crate::suite::LAUNCHER, &exe).unwrap();
@@ -766,11 +766,11 @@ fn the_restart_helper_starts_only_when_the_restart_is_started() {
     assert_eq!(lines.next().unwrap().unwrap(), "exited");
 }
 
-/// A disk image holding an unsigned `ArtCraft Launcher.app` of `version`, which a self-update
+/// A disk image holding an unsigned `Sankasi.app` of `version`, which a self-update
 /// downloads and then refuses at the signature check.
 #[cfg(target_os = "macos")]
 fn unsigned_launcher_dmg(dir: &Path, version: &str) -> Vec<u8> {
-    let contents = dir.join(format!("src-{version}")).join("ArtCraft Launcher.app/Contents");
+    let contents = dir.join(format!("src-{version}")).join("Sankasi.app/Contents");
     std::fs::create_dir_all(contents.join("MacOS")).unwrap();
     std::fs::write(
         contents.join("Info.plist"),
@@ -781,11 +781,11 @@ fn unsigned_launcher_dmg(dir: &Path, version: &str) -> Vec<u8> {
         ),
     )
     .unwrap();
-    std::fs::write(contents.join("MacOS/ArtCraft Launcher"), version).unwrap();
+    std::fs::write(contents.join("MacOS/Sankasi"), version).unwrap();
     let dmg = dir.join(format!("built-{version}.dmg"));
     let one_at_a_time = install::macos::disk_image_turn();
     let ok = std::process::Command::new("hdiutil")
-        .args(["create", "-quiet", "-format", "UDZO", "-volname", "ArtCraft Launcher", "-srcfolder"])
+        .args(["create", "-quiet", "-format", "UDZO", "-volname", "Sankasi", "-srcfolder"])
         .arg(dir.join(format!("src-{version}")))
         .arg(&dmg)
         .status()
@@ -806,7 +806,7 @@ fn launcher_release(version: &str, body: &[u8], url: String, dir: &Path) -> Rele
         version: version::parse(version),
         tag: format!("v{version}"),
         assets: vec![crate::release::Asset {
-            name: format!("artcraft-launcher-{version}-macos-universal.dmg"),
+            name: format!("app-launcher-{version}-macos-universal.dmg"),
             size: body.len() as u64,
             url,
             sha256: Some(sha),
@@ -825,7 +825,7 @@ fn a_failed_self_update_keeps_its_download_for_the_next_try() {
     let dir = tempfile::tempdir().unwrap();
     let paths = Paths::under(&dir.path().join("home"));
     let apps = dir.path().join("Applications");
-    let current = apps.join("ArtCraft Launcher.app/Contents");
+    let current = apps.join("Sankasi.app/Contents");
     std::fs::create_dir_all(current.join("MacOS")).unwrap();
     std::fs::write(
         current.join("Info.plist"),
@@ -834,8 +834,8 @@ fn a_failed_self_update_keeps_its_download_for_the_next_try() {
          <key>CFBundleShortVersionString</key><string>0.1.0</string></dict></plist>",
     )
     .unwrap();
-    std::fs::write(current.join("MacOS/ArtCraft Launcher"), "0.1.0").unwrap();
-    let install = Install::MacApp(apps.join("ArtCraft Launcher.app"));
+    std::fs::write(current.join("MacOS/Sankasi"), "0.1.0").unwrap();
+    let install = Install::MacApp(apps.join("Sankasi.app"));
     let platform = Platform { os: Os::MacOs, arch: Arch::X64 };
     let http = Http::new(crate::TEST_AGENT).unwrap();
     let stop = Stop::default();
@@ -897,10 +897,10 @@ fn a_new_release_removes_the_kept_and_partial_download() {
     let paths = Paths::under(dir.path());
     let downloads = paths.downloads();
     std::fs::create_dir_all(&downloads).unwrap();
-    let old = update_asset("artcraft-launcher-0.2.0-linux-x64.tar.gz", 100);
+    let old = update_asset("app-launcher-0.2.0-linux-x64.tar.gz", 100);
     let finished = downloads.join(&old.name);
     let partial = downloads.join(format!("{}.100.part", old.name));
-    let other = downloads.join("photocraft-0.5.0-linux-x64.tar.gz");
+    let other = downloads.join("app-0.5.0-linux-x64.tar.gz");
     for file in [&finished, &partial, &other] {
         std::fs::write(file, b"bytes").unwrap();
     }
@@ -908,7 +908,7 @@ fn a_new_release_removes_the_kept_and_partial_download() {
     assert!(keep_download(&paths, &old));
     assert!(finished.exists() && partial.exists(), "the same release keeps its files");
 
-    let new = update_asset("artcraft-launcher-0.3.0-linux-x64.tar.gz", 200);
+    let new = update_asset("app-launcher-0.3.0-linux-x64.tar.gz", 200);
     assert!(keep_download(&paths, &new));
     assert!(!finished.exists() && !partial.exists());
     assert!(other.exists());
@@ -926,11 +926,11 @@ fn a_kept_download_record_removes_only_its_own_file() {
     let outside = paths.cache.join("escape.dmg");
     std::fs::write(&outside, b"not ours").unwrap();
     std::fs::write(kept_download_record(&paths), "../escape.dmg\n8\n").unwrap();
-    let new = update_asset("artcraft-launcher-0.3.0-macos-universal.dmg", 10);
+    let new = update_asset("app-launcher-0.3.0-macos-universal.dmg", 10);
     assert!(keep_download(&paths, &new));
     assert!(outside.exists());
 
-    let newer = update_asset("artcraft-launcher-0.4.0-macos-universal.dmg", 10);
+    let newer = update_asset("app-launcher-0.4.0-macos-universal.dmg", 10);
     assert!(keep_download(&paths, &newer));
     assert!(std::fs::read_to_string(kept_download_record(&paths)).unwrap().starts_with(&newer.name));
 
@@ -938,7 +938,7 @@ fn a_kept_download_record_removes_only_its_own_file() {
     let kept = paths.downloads().join(&newer.name);
     std::fs::write(&kept, b"image").unwrap();
     std::fs::write(kept_download_record(&paths), &newer.name).unwrap();
-    assert!(keep_download(&paths, &update_asset("artcraft-launcher-0.5.0-macos-universal.dmg", 10)));
+    assert!(keep_download(&paths, &update_asset("app-launcher-0.5.0-macos-universal.dmg", 10)));
     assert!(!kept.exists());
 }
 
@@ -951,7 +951,7 @@ fn a_cargo_build_with_a_separate_build_dir_is_detected() {
         let dir = tempfile::tempdir().unwrap();
         let profile = dir.path().join("target").join(profile);
         std::fs::create_dir_all(&profile).unwrap();
-        let exe = profile.join("artcraft-launcher");
+        let exe = profile.join("app-launcher");
         std::fs::write(&exe, "ELF").unwrap();
         if lock {
             std::fs::write(profile.join(".cargo-lock"), "").unwrap();
@@ -986,10 +986,10 @@ fn release_with(names: &[&str]) -> Release {
 #[trial]
 fn a_standalone_macos_program_needs_a_release_with_a_tarball() {
     let app = &crate::suite::SOUNDCRAFT;
-    let release = release_with(&["soundcraft-0.19.0-macos-universal.dmg", "soundcraft-cli-0.19.0-macos-universal.zip"]);
-    let with_tarball = release_with(&["soundcraft-0.19.0-macos-universal.dmg", "soundcraft-0.19.0-macos-universal.tar.gz"]);
+    let release = release_with(&["app-0.19.0-macos-universal.dmg", "app-cli-0.19.0-macos-universal.zip"]);
+    let with_tarball = release_with(&["app-0.19.0-macos-universal.dmg", "app-0.19.0-macos-universal.tar.gz"]);
     let dir = tempfile::tempdir().unwrap();
-    let executable = dir.path().join("soundcraft");
+    let executable = dir.path().join("app");
     std::fs::write(&executable, b"standalone").unwrap();
     assert!(!release_installs_at(app, &executable, true, &release, None));
     assert!(!release_installs_at(app, &executable, true, &with_tarball, None));
@@ -1001,32 +1001,32 @@ fn a_standalone_macos_program_needs_a_release_with_a_tarball() {
             assert!(release_installs_at(app, &executable, true, &with_tarball, mac));
         }
     }
-    let standalone = Install::Standalone(PathBuf::from("/Users/someone/bin/soundcraft"));
+    let standalone = Install::Standalone(PathBuf::from("/Users/someone/bin/app"));
     for arch in [crate::Arch::Arm64, crate::Arch::X64] {
         let mac = Some(Platform { os: crate::Os::MacOs, arch });
         assert!(!installs_from(app, &standalone, &release, mac), "{arch:?}");
         assert!(installs_from(app, &standalone, &with_tarball, mac), "{arch:?}");
         // the bundle installs from the disk image
-        assert!(installs_from(app, &Install::MacApp(PathBuf::from("/Applications/SoundCraft.app")), &release, mac), "{arch:?}");
+        assert!(installs_from(app, &Install::MacApp(PathBuf::from("/Applications/Sankasi app.app")), &release, mac), "{arch:?}");
     }
     let split = release_with(&[
-        "soundcraft-0.20.0-macos-aarch64.dmg",
-        "soundcraft-0.20.0-macos-x86_64.dmg",
-        "soundcraft-cli-0.20.0-macos-aarch64.zip",
-        "soundcraft-cli-0.20.0-macos-x86_64.zip",
+        "app-0.20.0-macos-aarch64.dmg",
+        "app-0.20.0-macos-x86_64.dmg",
+        "app-cli-0.20.0-macos-aarch64.zip",
+        "app-cli-0.20.0-macos-x86_64.zip",
     ]);
     let split_with_tarball = release_with(&[
-        "soundcraft-0.20.0-macos-aarch64.dmg",
-        "soundcraft-0.20.0-macos-x86_64.dmg",
-        "soundcraft-0.20.0-macos-aarch64.tar.gz",
-        "soundcraft-0.20.0-macos-x86_64.tar.gz",
+        "app-0.20.0-macos-aarch64.dmg",
+        "app-0.20.0-macos-x86_64.dmg",
+        "app-0.20.0-macos-aarch64.tar.gz",
+        "app-0.20.0-macos-x86_64.tar.gz",
     ]);
-    let arm_tarball_only = release_with(&["soundcraft-0.20.0-macos-aarch64.tar.gz"]);
+    let arm_tarball_only = release_with(&["app-0.20.0-macos-aarch64.tar.gz"]);
     for arch in [crate::Arch::Arm64, crate::Arch::X64] {
         let mac = Some(Platform { os: crate::Os::MacOs, arch });
         assert!(!installs_from(app, &standalone, &split, mac), "{arch:?}");
         assert!(installs_from(app, &standalone, &split_with_tarball, mac), "{arch:?}");
-        assert!(installs_from(app, &Install::MacApp(PathBuf::from("/Applications/SoundCraft.app")), &split, mac), "{arch:?}");
+        assert!(installs_from(app, &Install::MacApp(PathBuf::from("/Applications/Sankasi app.app")), &split, mac), "{arch:?}");
     }
     assert!(installs_from(app, &standalone, &arm_tarball_only, Some(Platform { os: crate::Os::MacOs, arch: crate::Arch::Arm64 })));
     assert!(!installs_from(app, &standalone, &arm_tarball_only, Some(Platform { os: crate::Os::MacOs, arch: crate::Arch::X64 })));
@@ -1039,9 +1039,9 @@ fn a_standalone_macos_program_needs_a_release_with_a_tarball() {
 fn the_helper_starts_nothing_while_the_old_app_runs() {
     let dir = tempfile::tempdir().unwrap();
     let paths = Paths::under(dir.path());
-    let exe = dir.path().join("artcraft-launcher.exe");
+    let exe = dir.path().join("app-launcher.exe");
     std::fs::write(&exe, "0.1.0").unwrap();
-    let zip = dir.path().join("artcraft-launcher-0.2.0-windows-x64-portable.zip");
+    let zip = dir.path().join("app-launcher-0.2.0-windows-x64-portable.zip");
     std::fs::write(&zip, "zip").unwrap();
     let step = Finish::Portable { zip: zip.clone(), tmp: dir.path().join(PORTABLE_STAGING) };
     let started = std::sync::Mutex::new(Vec::<PathBuf>::new());
@@ -1065,10 +1065,10 @@ fn the_helper_starts_nothing_while_the_old_app_runs() {
 fn the_helper_starts_the_old_app_after_a_failed_step() {
     let dir = tempfile::tempdir().unwrap();
     let paths = Paths::under(dir.path());
-    let exe = dir.path().join("artcraft-launcher.exe");
+    let exe = dir.path().join("app-launcher.exe");
     std::fs::write(&exe, "0.1.0").unwrap();
     // Not a zip, so the step fails.
-    let zip = dir.path().join("artcraft-launcher-0.2.0-windows-x64-portable.zip");
+    let zip = dir.path().join("app-launcher-0.2.0-windows-x64-portable.zip");
     std::fs::write(&zip, "not a zip").unwrap();
     let step = Finish::Portable { zip, tmp: dir.path().join(PORTABLE_STAGING) };
     let started = std::sync::Mutex::new(Vec::<PathBuf>::new());
@@ -1089,14 +1089,14 @@ fn the_helper_starts_the_new_app_after_the_update() {
     use std::io::Write;
     let dir = tempfile::tempdir().unwrap();
     let paths = Paths::under(dir.path());
-    let folder = dir.path().join("ArtCraft Launcher");
+    let folder = dir.path().join("Sankasi");
     std::fs::create_dir_all(&folder).unwrap();
-    let exe = folder.join("artcraft-launcher.exe");
+    let exe = folder.join("app-launcher.exe");
     std::fs::write(&exe, "0.1.0").unwrap();
-    let zip = dir.path().join("artcraft-launcher-0.2.0-windows-x64-portable.zip");
+    let zip = dir.path().join("app-launcher-0.2.0-windows-x64-portable.zip");
     let mut writer = zip::ZipWriter::new(std::fs::File::create(&zip).unwrap());
     let signed_exe = std::fs::read(system_program("cmd.exe")).unwrap();
-    writer.start_file("artcraft-launcher-0.2.0-windows-x64-portable/artcraft-launcher.exe", zip::write::SimpleFileOptions::default()).unwrap();
+    writer.start_file("app-launcher-0.2.0-windows-x64-portable/app-launcher.exe", zip::write::SimpleFileOptions::default()).unwrap();
     writer.write_all(&signed_exe).unwrap();
     writer.finish().unwrap();
     let step = Finish::Portable { zip, tmp: dir.path().join(PORTABLE_STAGING) };
@@ -1121,15 +1121,15 @@ fn a_standalone_copy_that_becomes_portable_finds_the_outcome_beside_it() {
     let dir = tempfile::tempdir().unwrap();
     // The per-user folders the old, standalone copy used.
     let paths = Paths::under(&dir.path().join("per-user"));
-    let folder = dir.path().join("ArtCraft Launcher");
+    let folder = dir.path().join("Sankasi");
     std::fs::create_dir_all(&folder).unwrap();
-    let exe = folder.join("artcraft-launcher.exe");
+    let exe = folder.join("app-launcher.exe");
     std::fs::write(&exe, "0.1.0").unwrap();
-    let zip = dir.path().join("artcraft-launcher-0.2.0-windows-x64-portable.zip");
+    let zip = dir.path().join("app-launcher-0.2.0-windows-x64-portable.zip");
     let mut writer = zip::ZipWriter::new(std::fs::File::create(&zip).unwrap());
-    writer.start_file("artcraft-launcher-0.2.0-windows-x64-portable/artcraft-launcher.exe", zip::write::SimpleFileOptions::default()).unwrap();
+    writer.start_file("app-launcher-0.2.0-windows-x64-portable/app-launcher.exe", zip::write::SimpleFileOptions::default()).unwrap();
     writer.write_all(&std::fs::read(system_program("cmd.exe")).unwrap()).unwrap();
-    writer.start_file("artcraft-launcher-0.2.0-windows-x64-portable/portable.txt", zip::write::SimpleFileOptions::default()).unwrap();
+    writer.start_file("app-launcher-0.2.0-windows-x64-portable/portable.txt", zip::write::SimpleFileOptions::default()).unwrap();
     writer.finish().unwrap();
     let step = Finish::Portable { zip, tmp: dir.path().join(PORTABLE_STAGING) };
     let release = Release { tag: "v0.2.0".into(), version: version::parse("0.2.0"), ..Release::default() };
@@ -1149,9 +1149,9 @@ fn a_standalone_copy_that_becomes_portable_finds_the_outcome_beside_it() {
     let (exe, step) = portable_update(dir.path());
     if let Finish::Portable { zip, .. } = &step {
         let mut writer = zip::ZipWriter::new(std::fs::File::create(zip).unwrap());
-        writer.start_file("artcraft-launcher-0.2.0-windows-x64-portable/artcraft-launcher.exe", zip::write::SimpleFileOptions::default()).unwrap();
+        writer.start_file("app-launcher-0.2.0-windows-x64-portable/app-launcher.exe", zip::write::SimpleFileOptions::default()).unwrap();
         writer.write_all(&std::fs::read(system_program("cmd.exe")).unwrap()).unwrap();
-        writer.start_file("artcraft-launcher-0.2.0-windows-x64-portable/portable.txt", zip::write::SimpleFileOptions::default()).unwrap();
+        writer.start_file("app-launcher-0.2.0-windows-x64-portable/portable.txt", zip::write::SimpleFileOptions::default()).unwrap();
         writer.finish().unwrap();
     }
     mark_installed(&paths, &release);
@@ -1165,13 +1165,13 @@ fn a_standalone_copy_that_becomes_portable_finds_the_outcome_beside_it() {
 #[cfg(windows)]
 fn portable_update(dir: &Path) -> (PathBuf, Finish) {
     use std::io::Write;
-    let folder = dir.join("ArtCraft Launcher");
+    let folder = dir.join("Sankasi");
     std::fs::create_dir_all(&folder).unwrap();
-    let exe = folder.join("artcraft-launcher.exe");
+    let exe = folder.join("app-launcher.exe");
     std::fs::write(&exe, "0.1.0").unwrap();
-    let zip = dir.join("artcraft-launcher-0.2.0-windows-x64-portable.zip");
+    let zip = dir.join("app-launcher-0.2.0-windows-x64-portable.zip");
     let mut writer = zip::ZipWriter::new(std::fs::File::create(&zip).unwrap());
-    writer.start_file("artcraft-launcher-0.2.0-windows-x64-portable/artcraft-launcher.exe", zip::write::SimpleFileOptions::default()).unwrap();
+    writer.start_file("app-launcher-0.2.0-windows-x64-portable/app-launcher.exe", zip::write::SimpleFileOptions::default()).unwrap();
     writer.write_all(&std::fs::read(system_program("cmd.exe")).unwrap()).unwrap();
     writer.finish().unwrap();
     (exe, Finish::Portable { zip, tmp: dir.join(PORTABLE_STAGING) })
@@ -1184,32 +1184,32 @@ fn portable_update(dir: &Path) -> (PathBuf, Finish) {
 #[trial]
 fn only_the_packages_own_path_is_a_package_and_system_folders_are_left_alone() {
     let app = &crate::suite::LAUNCHER;
-    assert_eq!(linux_location(app, Path::new("/usr/bin/artcraft-launcher")), LinuxLocation::PackagePath);
+    assert_eq!(linux_location(app, Path::new("/usr/bin/app-launcher")), LinuxLocation::PackagePath);
     for system in [
-        "/usr/bin/artcraft-launcher-bin",
-        "/nix/store/abc-artcraft-launcher/bin/artcraft-launcher",
-        "/opt/artcraft-launcher/artcraft-launcher",
-        "/bin/artcraft-launcher",
-        "/gnu/store/abc-artcraft-launcher/bin/artcraft-launcher",
-        "/snap/artcraft-launcher/12/bin/artcraft-launcher",
-        "/var/lib/snapd/snap/artcraft-launcher/12/bin/artcraft-launcher",
-        "/home/linuxbrew/.linuxbrew/Cellar/artcraft-launcher/1.0/bin/artcraft-launcher",
-        "/home/me/.linuxbrew/bin/artcraft-launcher",
+        "/usr/bin/app-launcher-bin",
+        "/nix/store/abc-app-launcher/bin/app-launcher",
+        "/opt/app-launcher/app-launcher",
+        "/bin/app-launcher",
+        "/gnu/store/abc-app-launcher/bin/app-launcher",
+        "/snap/app-launcher/12/bin/app-launcher",
+        "/var/lib/snapd/snap/app-launcher/12/bin/app-launcher",
+        "/home/linuxbrew/.linuxbrew/Cellar/app-launcher/1.0/bin/app-launcher",
+        "/home/me/.linuxbrew/bin/app-launcher",
     ] {
         assert_eq!(linux_location(app, Path::new(system)), LinuxLocation::System, "{system}");
     }
     for own in [
-        "/usr/local/bin/artcraft-launcher",
-        "/home/me/bin/artcraft-launcher",
-        "/home/me/.local/bin/artcraft-launcher",
-        "/usrlocal/artcraft-launcher",
-        "/var/lib/snapdx/artcraft-launcher",
+        "/usr/local/bin/app-launcher",
+        "/home/me/bin/app-launcher",
+        "/home/me/.local/bin/app-launcher",
+        "/usrlocal/app-launcher",
+        "/var/lib/snapdx/app-launcher",
     ] {
         assert_eq!(linux_location(app, Path::new(own)), LinuxLocation::Elsewhere, "{own}");
     }
 }
 
-/// storytold/craft-launcher#764: a self-update downloads only its own release's link. One into
+/// sankasi/craft-launcher#764: a self-update downloads only its own release's link. One into
 /// another app's releases, with the right tag and name, is refused before anything is fetched.
 #[trial]
 fn update_refuses_a_link_that_is_not_its_releases_own() {
@@ -1219,14 +1219,14 @@ fn update_refuses_a_link_that_is_not_its_releases_own() {
     let mut phase = |_| ();
     let last = || Ok(());
     let stop = Stop::default();
-    let name = "artcraft-launcher-0.3.0-linux-x86_64.AppImage";
+    let name = "app-launcher-0.3.0-linux-x86_64.AppImage";
     let release = Release {
         version: version::parse("0.3.0"),
         tag: "v0.3.0".into(),
         assets: vec![crate::release::Asset {
             name: name.into(),
             size: 1,
-            url: format!("https://github.com/storytold/photocraft/releases/download/v0.3.0/{name}"),
+            url: format!("/sankasi/app/releases/download/v0.3.0/{name}"),
             sha256: None,
         }],
         ..Release::default()
@@ -1248,7 +1248,7 @@ fn release_tarball_with(path: &Path, files: &[(&str, &[u8])], more: impl FnOnce(
         h.set_size(bytes.len() as u64);
         h.set_mode(0o755);
         h.set_cksum();
-        b.append_data(&mut h, format!("pdfcraft-9.9.9-linux-x86_64/{name}"), *bytes).unwrap();
+        b.append_data(&mut h, format!("app-9.9.9-linux-x86_64/{name}"), *bytes).unwrap();
     }
     more(&mut b);
     b.into_inner().unwrap().finish().unwrap();
@@ -1261,7 +1261,7 @@ fn append_release_link(b: &mut tar::Builder<flate2::write::GzEncoder<std::fs::Fi
     h.set_entry_type(tar::EntryType::Symlink);
     h.set_size(0);
     h.set_cksum();
-    b.append_link(&mut h, format!("pdfcraft-9.9.9-linux-x86_64/{name}"), target).unwrap();
+    b.append_link(&mut h, format!("app-9.9.9-linux-x86_64/{name}"), target).unwrap();
 }
 
 #[cfg(unix)]
@@ -1279,14 +1279,14 @@ fn an_unreadable_folder_in_the_release_stops_the_update_before_anything_changes(
     }
     let prefix = dir.path().join("local");
     std::fs::create_dir_all(prefix.join("bin")).unwrap();
-    std::fs::create_dir_all(prefix.join("share/pdfcraft/models")).unwrap();
-    let exe = prefix.join("bin/pdfcraft");
+    std::fs::create_dir_all(prefix.join("share/app/models")).unwrap();
+    let exe = prefix.join("bin/app");
     std::fs::write(&exe, b"old app").unwrap();
-    std::fs::write(prefix.join("share/pdfcraft/a.txt"), b"old data").unwrap();
-    std::fs::write(prefix.join("share/pdfcraft/models/a.rten"), b"old model").unwrap();
+    std::fs::write(prefix.join("share/app/a.txt"), b"old data").unwrap();
+    std::fs::write(prefix.join("share/app/models/a.rten"), b"old model").unwrap();
     let tarball = dir.path().join("new.tar.gz");
     let files: [(&str, &[u8]); 3] =
-        [("bin/pdfcraft", b"new app"), ("share/pdfcraft/a.txt", b"new data"), ("share/pdfcraft/models/a.rten", b"new model")];
+        [("bin/app", b"new app"), ("share/app/a.txt", b"new data"), ("share/app/models/a.rten", b"new model")];
     release_tarball_with(&tarball, &files, |b| {
         // The archive keeps this folder's mode, which lets nobody list it.
         let mut h = tar::Header::new_gnu();
@@ -1294,20 +1294,20 @@ fn an_unreadable_folder_in_the_release_stops_the_update_before_anything_changes(
         h.set_size(0);
         h.set_mode(0o300);
         h.set_cksum();
-        b.append_data(&mut h, "pdfcraft-9.9.9-linux-x86_64/share/pdfcraft/models/", &[][..]).unwrap();
+        b.append_data(&mut h, "app-9.9.9-linux-x86_64/share/app/models/", &[][..]).unwrap();
     });
     let paths = Paths::under(&dir.path().join("data"));
     let error = replace_standalone(&crate::suite::PDFCRAFT, &paths, &tarball, &exe).unwrap_err();
     assert!(
-        error.starts_with("couldn't read ") && error.contains("pdfcraft-9.9.9-linux-x86_64/share/pdfcraft/models ("),
+        error.starts_with("couldn't read ") && error.contains("app-9.9.9-linux-x86_64/share/app/models ("),
         "the error names the folder: {error}"
     );
-    let staged = paths.cache.join(format!("pdfcraft.standalone.{}", std::process::id()));
+    let staged = paths.cache.join(format!("app.standalone.{}", std::process::id()));
     assert!(!staged.exists(), "the unpacked release is removed");
     let read = |p: &str| std::fs::read(prefix.join(p)).unwrap();
-    assert_eq!(read("bin/pdfcraft"), b"old app");
-    assert_eq!(read("share/pdfcraft/a.txt"), b"old data");
-    assert_eq!(read("share/pdfcraft/models/a.rten"), b"old model");
+    assert_eq!(read("bin/app"), b"old app");
+    assert_eq!(read("share/app/a.txt"), b"old data");
+    assert_eq!(read("share/app/models/a.rten"), b"old model");
     let leftovers: Vec<_> = walk(&prefix).into_iter().filter(|p| p.to_string_lossy().contains(".update")).collect();
     assert!(leftovers.is_empty(), "no staged files left behind: {leftovers:?}");
 }
@@ -1318,16 +1318,16 @@ fn a_release_without_shared_files_still_updates_a_prefix() {
     let dir = tempfile::tempdir().unwrap();
     let prefix = dir.path().join("local");
     std::fs::create_dir_all(prefix.join("bin")).unwrap();
-    std::fs::create_dir_all(prefix.join("share/pdfcraft")).unwrap();
-    let exe = prefix.join("bin/pdfcraft");
+    std::fs::create_dir_all(prefix.join("share/app")).unwrap();
+    let exe = prefix.join("bin/app");
     std::fs::write(&exe, b"old app").unwrap();
-    std::fs::write(prefix.join("share/pdfcraft/a.txt"), b"old data").unwrap();
+    std::fs::write(prefix.join("share/app/a.txt"), b"old data").unwrap();
     let tarball = dir.path().join("new.tar.gz");
-    release_tarball(&tarball, &[("bin/pdfcraft", b"new app")]);
+    release_tarball(&tarball, &[("bin/app", b"new app")]);
     let paths = Paths::under(&dir.path().join("data"));
     replace_standalone(&crate::suite::PDFCRAFT, &paths, &tarball, &exe).unwrap();
     assert_eq!(std::fs::read(&exe).unwrap(), b"new app");
-    assert_eq!(std::fs::read(prefix.join("share/pdfcraft/a.txt")).unwrap(), b"old data");
+    assert_eq!(std::fs::read(prefix.join("share/app/a.txt")).unwrap(), b"old data");
 }
 
 #[cfg(unix)]
@@ -1336,20 +1336,20 @@ fn a_release_with_a_link_for_its_shared_files_stops_the_update() {
     let dir = tempfile::tempdir().unwrap();
     let prefix = dir.path().join("local");
     std::fs::create_dir_all(prefix.join("bin")).unwrap();
-    std::fs::create_dir_all(prefix.join("share/pdfcraft")).unwrap();
-    let exe = prefix.join("bin/pdfcraft");
+    std::fs::create_dir_all(prefix.join("share/app")).unwrap();
+    let exe = prefix.join("bin/app");
     std::fs::write(&exe, b"old app").unwrap();
-    let outside = dir.path().join("outside/pdfcraft");
+    let outside = dir.path().join("outside/app");
     std::fs::create_dir_all(&outside).unwrap();
     std::fs::write(outside.join("a.txt"), b"not from the release").unwrap();
     let tarball = dir.path().join("new.tar.gz");
     let outside = dir.path().join("outside");
-    release_tarball_with(&tarball, &[("bin/pdfcraft", b"new app")], |b| append_release_link(b, "share", &outside));
+    release_tarball_with(&tarball, &[("bin/app", b"new app")], |b| append_release_link(b, "share", &outside));
     let paths = Paths::under(&dir.path().join("data"));
     let error = replace_standalone(&crate::suite::PDFCRAFT, &paths, &tarball, &exe).unwrap_err();
-    assert!(error.ends_with("pdfcraft-9.9.9-linux-x86_64/share isn't a folder"), "{error}");
+    assert!(error.ends_with("app-9.9.9-linux-x86_64/share isn't a folder"), "{error}");
     assert_eq!(std::fs::read(&exe).unwrap(), b"old app");
-    assert!(!prefix.join("share/pdfcraft/a.txt").exists(), "nothing is copied in through the link");
+    assert!(!prefix.join("share/app/a.txt").exists(), "nothing is copied in through the link");
 }
 
 #[cfg(unix)]
@@ -1358,20 +1358,20 @@ fn a_release_with_a_link_for_its_programs_stops_the_update() {
     let dir = tempfile::tempdir().unwrap();
     let prefix = dir.path().join("local");
     std::fs::create_dir_all(prefix.join("bin")).unwrap();
-    let exe = prefix.join("bin/pdfcraft");
+    let exe = prefix.join("bin/app");
     std::fs::write(&exe, b"old app").unwrap();
-    std::fs::write(prefix.join("bin/pdfcraft-cli"), b"old cli").unwrap();
+    std::fs::write(prefix.join("bin/app-cli"), b"old cli").unwrap();
     let outside = dir.path().join("outside");
     std::fs::create_dir_all(&outside).unwrap();
-    std::fs::write(outside.join("pdfcraft"), b"not from the release").unwrap();
-    std::fs::write(outside.join("pdfcraft-cli"), b"not from the release").unwrap();
+    std::fs::write(outside.join("app"), b"not from the release").unwrap();
+    std::fs::write(outside.join("app-cli"), b"not from the release").unwrap();
     let tarball = dir.path().join("new.tar.gz");
-    release_tarball_with(&tarball, &[("share/pdfcraft/a.txt", b"new data")], |b| append_release_link(b, "bin", &outside));
+    release_tarball_with(&tarball, &[("share/app/a.txt", b"new data")], |b| append_release_link(b, "bin", &outside));
     let paths = Paths::under(&dir.path().join("data"));
     let error = replace_standalone(&crate::suite::PDFCRAFT, &paths, &tarball, &exe).unwrap_err();
-    assert!(error.ends_with("pdfcraft-9.9.9-linux-x86_64/bin isn't a folder"), "{error}");
+    assert!(error.ends_with("app-9.9.9-linux-x86_64/bin isn't a folder"), "{error}");
     assert_eq!(std::fs::read(&exe).unwrap(), b"old app");
-    assert_eq!(std::fs::read(prefix.join("bin/pdfcraft-cli")).unwrap(), b"old cli");
+    assert_eq!(std::fs::read(prefix.join("bin/app-cli")).unwrap(), b"old cli");
 }
 
 /// A release tarball like `package.sh` makes: everything under one `<app>-<ver>-<platform>/`.
@@ -1397,18 +1397,18 @@ fn walk(dir: &Path) -> Vec<PathBuf> {
 #[cfg(target_os = "linux")]
 #[trial]
 fn a_custom_flatpak_identity_is_used_for_the_restart() {
-    let app = App { bundle_id_override: Some("ai.artcraft.app"), ..App::new("artcraft", "ArtCraft", "Create", "storytold/artcraft") };
+    let app = App { bundle_id_override: Some("ai.app.app"), ..App::new("app", "Sankasi app", "Create", "sankasi/app") };
     let cmd = flatpak_restart_command(&app, "exec \"$@\"", "123");
     let args: Vec<_> = cmd.get_args().map(|v| v.to_string_lossy().into_owned()).collect();
-    assert_eq!(args.last().map(String::as_str), Some("ai.artcraft.app"));
-    assert!(!args.iter().any(|arg| arg == "ai.storyteller.artcraft"));
+    assert_eq!(args.last().map(String::as_str), Some("ai.app.app"));
+    assert!(!args.iter().any(|arg| arg == "ai.storyteller.app"));
 }
 
 #[trial]
 fn nextest_archive_binaries_do_not_update_themselves() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().join("relocated-artifacts");
-    let exe = root.join("debug/build/artcraft-launcher-native/hash/out/artcraft_launcher_native-hash");
+    let exe = root.join("debug/build/app-launcher-native/hash/out/artcraft_launcher_native-hash");
     std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
     std::fs::write(&exe, "ELF").unwrap();
     let metadata = root.join("nextest/binaries-metadata.json");
@@ -1419,13 +1419,13 @@ fn nextest_archive_binaries_do_not_update_themselves() {
     assert!(!is_development_build(&exe, false), "empty inventory is not evidence");
     let inventory = serde_json::json!({
         "rust-build-meta": {"target-directory": "/original/target"},
-        "rust-binaries": {"launcher": {"binary-path": "/original/target/debug/build/artcraft-launcher-native/hash/out/artcraft_launcher_native-hash"}}
+        "rust-binaries": {"launcher": {"binary-path": "/original/target/debug/build/app-launcher-native/hash/out/artcraft_launcher_native-hash"}}
     });
     std::fs::write(&metadata, inventory.to_string()).unwrap();
     assert!(is_development_build(&exe, false));
     assert_eq!(current_at(&crate::suite::LAUNCHER, &exe, false), None);
     assert!(!is_development_build(&exe, true), "explicit developer opt-in remains available");
-    let installed = root.join("bin/artcraft-launcher");
+    let installed = root.join("bin/app-launcher");
     assert!(!is_development_build(&installed, false), "an unlisted descendant installation is not a test binary");
     std::fs::remove_file(&metadata).unwrap();
     std::fs::create_dir(&metadata).unwrap();

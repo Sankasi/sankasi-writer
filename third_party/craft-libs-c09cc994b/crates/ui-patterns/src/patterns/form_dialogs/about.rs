@@ -439,7 +439,6 @@ impl Shown<'_> {
         let mut tabs = vec![
             (AboutTab::About, words.about_tab.clone()),
             (AboutTab::Contributors, words.contributors_tab.clone()),
-            (AboutTab::Models, words.models_tab.clone()),
         ];
         if !self.licenses.is_empty() {
             tabs.push((AboutTab::Licenses, words.licenses_tab.clone()));

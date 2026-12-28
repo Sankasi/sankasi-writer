@@ -1,7 +1,7 @@
 //! AI agents in the open window: whether the person lets agents use the app, and how an agent's
 //! client finds the app's control server without being told.
 //!
-//! One switch serves every Craft app: the ArtCraft Launcher's *Settings › AI agents › Let AI agents
+//! One switch serves every Craft app: the Sankasi's *Settings › AI agents › Let AI agents
 //! use Craft apps*, which writes the launcher's app list (`craft_ai_agents`). With the suite's
 //! `AI-MCP` flag on, an app lets agents in when that list names it ([`AgentSwitch`]); without the
 //! flag, the app's own earlier consent decides ([`agents_allowed`]).

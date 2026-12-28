@@ -118,6 +118,7 @@ mod palette;
 mod theme;
 
 pub mod mac;
+pub mod sankasi;
 
 pub mod ribbon;
 pub mod shortcuts;

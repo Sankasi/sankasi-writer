@@ -17,25 +17,25 @@ fn appimage_staging_left_by_an_install_that_ended_partway_is_removed() {
         path
     };
     let left = [
-        staging(".artcraft-launcher-Ab12Cd", &["photocraft-0.6.0-linux-x86_64.AppImage"]),
-        staging(".artcraft-launcher-Ef34Gh", &["pdfcraft.appimage"]),
-        staging(".artcraft-launcher-Ij56Kl", &[]),
+        staging(".app-launcher-Ab12Cd", &["app-0.6.0-linux-x86_64.AppImage"]),
+        staging(".app-launcher-Ef34Gh", &["app.appimage"]),
+        staging(".app-launcher-Ij56Kl", &[]),
     ];
-    let link = staging(".artcraft-launcher-Fg78Hi", &[]);
+    let link = staging(".app-launcher-Fg78Hi", &[]);
     std::os::unix::fs::symlink(folder.join("elsewhere.AppImage"), link.join("linked.AppImage")).unwrap();
-    let file = folder.join(".artcraft-launcher-Jk90Lm");
+    let file = folder.join(".app-launcher-Jk90Lm");
     std::fs::write(&file, "the user's").unwrap();
     let now = std::time::SystemTime::now();
     let day = std::time::Duration::from_secs(24 * 60 * 60);
     // An install still copying: its folder is old, its partial copy changed later.
-    let copying = staging(".artcraft-launcher-No12Pq", &["vectorcraft.AppImage"]);
-    std::fs::File::options().write(true).open(copying.join("vectorcraft.AppImage")).unwrap().set_modified(now + day).unwrap();
+    let copying = staging(".app-launcher-No12Pq", &["app.AppImage"]);
+    std::fs::File::options().write(true).open(copying.join("app.AppImage")).unwrap().set_modified(now + day).unwrap();
     let kept = [
-        staging(".artcraft-launcher-Mn78Op", &["a.AppImage", "notes.txt"]),
-        staging(".artcraft-launcher-Qr90St", &["notes.txt"]),
-        staging(".artcraft-launcher-backup-Uv12Wx", &["old"]),
-        staging(".artcraft-launcher-Yz34A", &["a.AppImage"]),
-        staging(".artcraft-launcher-Bc56De7", &["a.AppImage"]),
+        staging(".app-launcher-Mn78Op", &["a.AppImage", "notes.txt"]),
+        staging(".app-launcher-Qr90St", &["notes.txt"]),
+        staging(".app-launcher-backup-Uv12Wx", &["old"]),
+        staging(".app-launcher-Yz34A", &["a.AppImage"]),
+        staging(".app-launcher-Bc56De7", &["a.AppImage"]),
         staging("Cd78Ef", &["a.AppImage"]),
         link,
         file,
@@ -91,13 +91,13 @@ fn quiet_self_update_keeps_logs_context_and_required_permission_ui() {
 #[trial]
 fn a_release_without_a_checksum_is_refused_before_anything_is_fetched() {
     use crate::http::tests::{Reply, body, serve};
-    let base = App::by_id("wordcraft").unwrap();
+    let base = App::by_id("app").unwrap();
     let wordcraft = App { icon_png: Some(b"\x89PNG\r\n\x1a\nfake-png-bytes"), ..*base };
     let app = &wordcraft;
     let (body, _) = body();
     let (url, requests) = serve(body.clone(), vec![Reply::Full]);
     // Neither a per-file digest nor a SHA256SUMS.txt in the release.
-    let asset = Asset { name: "wordcraft-0.3.1-test.pkg".into(), size: body.len() as u64, url, sha256: None };
+    let asset = Asset { name: "app-0.3.1-test.pkg".into(), size: body.len() as u64, url, sha256: None };
     let release = Release { assets: vec![asset.clone()], ..Release::default() };
     let dir = tempfile::tempdir().unwrap();
     let paths = Paths::under(dir.path());
@@ -148,15 +148,15 @@ fn remove_files_refuses_escaping_paths() {
 #[trial]
 fn a_tarball_binary_that_is_a_symlink_out_of_the_tree_is_refused() {
     use std::os::unix::fs::PermissionsExt;
-    let base = App::by_id("wordcraft").unwrap();
+    let base = App::by_id("app").unwrap();
     let wordcraft = App { icon_png: Some(b"\x89PNG\r\n\x1a\nfake-png-bytes"), ..*base };
     let app = &wordcraft;
     let dir = tempfile::tempdir().unwrap();
     let paths = Paths::under(dir.path());
 
     // A working install the rejected update must leave untouched.
-    let good = dir.path().join("wordcraft-0.3.0-linux-x86_64.tar.gz");
-    tarball(&good, &["wordcraft-0.3.0-linux-x86_64/bin/wordcraft"]);
+    let good = dir.path().join("app-0.3.0-linux-x86_64.tar.gz");
+    tarball(&good, &["app-0.3.0-linux-x86_64/bin/app"]);
     let bin = linux::install_tree(app, &good, &paths).unwrap();
     assert_eq!(std::fs::read_to_string(&bin).unwrap(), "hi");
 
@@ -174,13 +174,13 @@ fn a_tarball_binary_that_is_a_symlink_out_of_the_tree_is_refused() {
     link.set_size(0);
     link.set_mode(0o777);
     link.set_cksum();
-    b.append_link(&mut link, "wordcraft-0.3.0-linux-x86_64/bin/wordcraft", &outside).unwrap();
+    b.append_link(&mut link, "app-0.3.0-linux-x86_64/bin/app", &outside).unwrap();
     // A second real file so the top folder is detected.
     let mut reg = tar::Header::new_gnu();
     reg.set_size(2);
     reg.set_mode(0o644);
     reg.set_cksum();
-    b.append_data(&mut reg, "wordcraft-0.3.0-linux-x86_64/share/applications/ai.storyteller.wordcraft.desktop", &b"hi"[..]).unwrap();
+    b.append_data(&mut reg, "app-0.3.0-linux-x86_64/share/applications/ai.storyteller.app.desktop", &b"hi"[..]).unwrap();
     b.into_inner().unwrap().finish().unwrap();
 
     let result = linux::install_tree(app, &file, &paths);
@@ -195,9 +195,9 @@ fn a_tarball_binary_that_is_a_symlink_out_of_the_tree_is_refused() {
 }
 
 #[cfg(target_os = "linux")]
-const FLATPAK_ID: &str = "ai.storyteller.soundcraft";
+const FLATPAK_ID: &str = "ai.storyteller.app";
 #[cfg(target_os = "linux")]
-const ALREADY_THERE: &str = "ai.storyteller.soundcraft already installed";
+const ALREADY_THERE: &str = "ai.storyteller.app already installed";
 #[cfg(target_os = "linux")]
 const INSTALL_CALL: &str = "install --user -y --noninteractive --reinstall --bundle /x.flatpak";
 
@@ -257,7 +257,7 @@ fn a_self_update_never_uninstalls_the_app_it_runs_from() {
     assert_eq!((result, calls), (Ok(()), vec![INSTALL_CALL.to_string()]));
 
     // Anything else is still a failure: a broken bundle, or one holding another app.
-    for why in ["Invalid checksum", "ai.storyteller.photocraft already installed"] {
+    for why in ["Invalid checksum", "ai.storyteller.app already installed"] {
         let (result, calls) = with_fake_flatpak("1.14.6", 1, why, 0, |root| update_bundle(root, false));
         assert_eq!(result, Err(format!("Flatpak couldn't install the bundle: Failed to install bundle: {why}")));
         assert_eq!(calls, [INSTALL_CALL]);
@@ -266,12 +266,12 @@ fn a_self_update_never_uninstalls_the_app_it_runs_from() {
 
 #[trial]
 fn flatpark_flatpaks_are_externally_managed_and_not_updated_via_bundle() {
-    let app = crate::App::by_id("photocraft").unwrap();
+    let app = crate::App::by_id("app").unwrap();
     let flatpark_installed = Installed {
         version: version::parse("0.19.0"),
         source: InstallSource::Flatpak,
-        location: "ai.storyteller.photocraft".into(),
-        package: Some("ai.storyteller.photocraft".into()),
+        location: "ai.storyteller.app".into(),
+        package: Some("ai.storyteller.app".into()),
         externally_managed: true,
         origin: Some("flatpark".into()),
         installation: Some("user".into()),
@@ -281,7 +281,7 @@ fn flatpark_flatpaks_are_externally_managed_and_not_updated_via_bundle() {
     let hint = managed_elsewhere_with(app, &flatpark_installed, false, |_| None);
     assert_eq!(
         hint.as_deref(),
-        Some("PhotoCraft was installed from a Flatpak repository. Update it with flatpak update --user ai.storyteller.photocraft")
+        Some("Sankasi app was installed from a Flatpak repository. Update it with flatpak update --user ai.storyteller.app")
     );
     // During uninstall, managed_elsewhere returns None so it can be removed
     assert_eq!(managed_elsewhere_with(app, &flatpark_installed, true, |_| None), None);
@@ -290,8 +290,8 @@ fn flatpark_flatpaks_are_externally_managed_and_not_updated_via_bundle() {
     let former_installed = Installed {
         version: version::parse("0.19.0"),
         source: InstallSource::Flatpak,
-        location: "ai.storyteller.photocraft-old".into(),
-        package: Some("ai.storyteller.photocraft-old".into()),
+        location: "ai.storyteller.app-old".into(),
+        package: Some("ai.storyteller.app-old".into()),
         externally_managed: true,
         origin: Some("flatpark".into()),
         installation: Some("system".into()),
@@ -299,16 +299,16 @@ fn flatpark_flatpaks_are_externally_managed_and_not_updated_via_bundle() {
     let hint_former = managed_elsewhere_with(app, &former_installed, false, |_| None);
     assert_eq!(
         hint_former.as_deref(),
-        Some("PhotoCraft was installed from a Flatpak repository. Update it with flatpak update --system ai.storyteller.photocraft-old")
+        Some("Sankasi app was installed from a Flatpak repository. Update it with flatpak update --system ai.storyteller.app-old")
     );
 
     let bundle_installed = Installed {
         version: version::parse("0.19.0"),
         source: InstallSource::Flatpak,
-        location: "ai.storyteller.photocraft".into(),
-        package: Some("ai.storyteller.photocraft".into()),
+        location: "ai.storyteller.app".into(),
+        package: Some("ai.storyteller.app".into()),
         externally_managed: false,
-        origin: Some("photocraft-origin".into()),
+        origin: Some("app-origin".into()),
         installation: Some("user".into()),
     };
     assert!(!bundle_installed.is_externally_managed());
@@ -320,19 +320,19 @@ fn flatpark_flatpaks_are_externally_managed_and_not_updated_via_bundle() {
 /// default system scope.
 #[trial]
 fn a_named_flatpak_installation_is_addressed_by_name() {
-    let app = crate::App::by_id("photocraft").unwrap();
+    let app = crate::App::by_id("app").unwrap();
     let installed = Installed {
         version: version::parse("0.19.0"),
         source: InstallSource::Flatpak,
-        location: "ai.storyteller.photocraft".into(),
-        package: Some("ai.storyteller.photocraft".into()),
+        location: "ai.storyteller.app".into(),
+        package: Some("ai.storyteller.app".into()),
         externally_managed: true,
         origin: Some("flatpark".into()),
         installation: Some("work".into()),
     };
     assert_eq!(
         managed_elsewhere_with(app, &installed, false, |_| None).as_deref(),
-        Some("PhotoCraft was installed from a Flatpak repository. Update it with flatpak update --installation=work ai.storyteller.photocraft")
+        Some("Sankasi app was installed from a Flatpak repository. Update it with flatpak update --installation=work ai.storyteller.app")
     );
 }
 
@@ -341,7 +341,7 @@ fn a_named_flatpak_installation_is_addressed_by_name() {
 #[cfg(target_os = "linux")]
 #[trial]
 fn a_repository_flatpak_is_not_replaced_by_a_bundle_install() {
-    let app = crate::App::by_id("photocraft").unwrap();
+    let app = crate::App::by_id("app").unwrap();
     let dir = tempfile::tempdir().unwrap();
     let paths = Paths::under(dir.path());
     let http = Http::new(crate::TEST_AGENT).unwrap();
@@ -356,7 +356,7 @@ fn a_repository_flatpak_is_not_replaced_by_a_bundle_install() {
         replace: false,
     };
     let release = Release { version: version::parse("0.20.0"), tag: "v0.20.0".into(), ..Release::default() };
-    let asset = Asset { name: "photocraft-0.20.0-linux-x86_64.flatpak".into(), ..Asset::default() };
+    let asset = Asset { name: "app-0.20.0-linux-x86_64.flatpak".into(), ..Asset::default() };
     let installed = Installed {
         version: version::parse("0.19.0"),
         source: InstallSource::Flatpak,
@@ -369,7 +369,7 @@ fn a_repository_flatpak_is_not_replaced_by_a_bundle_install() {
     let error = install(app, &release, &asset, PackageKind::Flatpak, Some(&installed), None, &mut job).unwrap_err();
     assert_eq!(
         error,
-        "PhotoCraft was installed from a Flatpak repository. Update it with flatpak update --installation=work ai.storyteller.photocraft"
+        "Sankasi app was installed from a Flatpak repository. Update it with flatpak update --installation=work ai.storyteller.app"
     );
     assert!(phases.is_empty(), "the bundle installer started for a Flatpak the user manages");
     assert!(!paths.cache.exists(), "the refusal must come before anything is downloaded");
@@ -411,7 +411,7 @@ exit 0
                 .env("PATH", &path)
                 .env_remove("FLATPAK_ID");
             if sandboxed {
-                cmd.env("FLATPAK_ID", "ai.storyteller.photocraft");
+                cmd.env("FLATPAK_ID", "ai.storyteller.app");
             }
             let status = cmd.status().unwrap();
             assert!(status.success(), "the sandboxed={sandboxed} run failed");
@@ -419,22 +419,22 @@ exit 0
         return;
     }
     let calls = std::env::var_os("CRAFT_UPDATE_FAKE_FLATPAK_CALLS").map(PathBuf::from).unwrap();
-    let app = crate::App::by_id("photocraft").unwrap();
+    let app = crate::App::by_id("app").unwrap();
     let stop = Stop::default();
     let mut phase = |_| ();
     let id = app.bundle_id();
     assert_eq!(linux::update_flatpak_app(app, &id, None, &stop, &mut phase), Ok(()));
     assert_eq!(
         linux::update_flatpak_app(app, "denied.app", Some("user"), &stop, &mut phase),
-        Err("Flatpak couldn't update PhotoCraft: Permission denied".to_string())
+        Err("Flatpak couldn't update Sankasi app: Permission denied".to_string())
     );
     assert_eq!(
         linux::update_flatpak_app(app, "diskfull.app", Some("work"), &stop, &mut phase),
-        Err("Flatpak couldn't update PhotoCraft: Disk full".to_string())
+        Err("Flatpak couldn't update Sankasi app: Disk full".to_string())
     );
     assert_eq!(
         linux::update_flatpak_app(app, "silent.app", Some("system"), &stop, &mut phase),
-        Err("Flatpak couldn't update PhotoCraft".to_string())
+        Err("Flatpak couldn't update Sankasi app".to_string())
     );
     let prefix = if process::in_sandbox() { "flatpak-spawn --host --watch-bus flatpak" } else { "flatpak" };
     let expected: Vec<String> = vec![
@@ -450,11 +450,11 @@ exit 0
 #[cfg(target_os = "linux")]
 #[trial]
 fn update_flatpak_app_respects_cancellation() {
-    let app = crate::App::by_id("photocraft").unwrap();
+    let app = crate::App::by_id("app").unwrap();
     let stop = Stop::default();
     stop.cancel();
     let mut phase = |_| ();
-    assert_eq!(linux::update_flatpak_app(app, "ai.storyteller.photocraft", Some("user"), &stop, &mut phase), Err(CANCELLED.into()));
+    assert_eq!(linux::update_flatpak_app(app, "ai.storyteller.app", Some("user"), &stop, &mut phase), Err(CANCELLED.into()));
 }
 
 #[cfg(target_os = "linux")]
@@ -463,10 +463,10 @@ fn pause_lets_a_running_flatpak_command_finish_and_only_cancel_ends_it() {
     let stop = Stop::default();
     stop.pause();
     assert_eq!(kill_on_cancel(&stop)(), Ok(()));
-    let app = crate::App::by_id("photocraft").unwrap();
+    let app = crate::App::by_id("app").unwrap();
     let mut phase = |_| ();
     // A paused job starts no further command.
-    assert_eq!(linux::update_flatpak_app(app, "ai.storyteller.photocraft", Some("user"), &stop, &mut phase), Err(crate::protocol::PAUSED.into()));
+    assert_eq!(linux::update_flatpak_app(app, "ai.storyteller.app", Some("user"), &stop, &mut phase), Err(crate::protocol::PAUSED.into()));
     stop.cancel();
     assert_eq!(kill_on_cancel(&stop)(), Err(CANCELLED.into()));
 }
@@ -482,11 +482,11 @@ fn install_rejects_an_artifact_whose_version_is_not_the_advertised_one() {
     let http = Http::new(crate::TEST_AGENT).unwrap();
     let phase = &mut |_| ();
     let locations = InstallLocations::default();
-    let app = App::by_id("photocraft").unwrap();
+    let app = App::by_id("app").unwrap();
     let release = Release { version: version::parse("99.0.0"), tag: "v99.0.0".into(), ..Release::default() };
     let asset = Asset {
-        name: "photocraft-0.4.0-linux-x86_64.AppImage".into(),
-        url: "https://github.com/storytold/photocraft/releases/download/v0.4.0/photocraft-0.4.0-linux-x86_64.AppImage".into(),
+        name: "app-0.4.0-linux-x86_64.AppImage".into(),
+        url: "/sankasi/app/releases/download/v0.4.0/app-0.4.0-linux-x86_64.AppImage".into(),
         ..Asset::default()
     };
     let stop = Stop::default();
@@ -497,34 +497,34 @@ fn install_rejects_an_artifact_whose_version_is_not_the_advertised_one() {
 
     // A matching artifact passes the guard (it fails later for unrelated reasons, not the bind).
     let good = Asset {
-        name: "photocraft-99.0.0-linux-x86_64.AppImage".into(),
-        url: "https://github.com/storytold/photocraft/releases/download/v99.0.0/photocraft-99.0.0-linux-x86_64.AppImage".into(),
+        name: "app-99.0.0-linux-x86_64.AppImage".into(),
+        url: "/sankasi/app/releases/download/v99.0.0/app-99.0.0-linux-x86_64.AppImage".into(),
         ..Asset::default()
     };
     assert!(bind_artifact_version(app, &release, &good).is_ok());
 
     // URL filename mismatch is rejected (CWE-494).
     let bad_url_name = Asset {
-        name: "photocraft-99.0.0-linux-x86_64.AppImage".into(),
-        url: "https://github.com/storytold/photocraft/releases/download/v99.0.0/other.AppImage".into(),
+        name: "app-99.0.0-linux-x86_64.AppImage".into(),
+        url: "/sankasi/app/releases/download/v99.0.0/other.AppImage".into(),
         ..Asset::default()
     };
     assert!(bind_artifact_version(app, &release, &bad_url_name).is_err());
 
     // URL tag mismatch is rejected.
     let bad_tag = Asset {
-        name: "photocraft-99.0.0-linux-x86_64.AppImage".into(),
-        url: "https://github.com/storytold/photocraft/releases/download/unparsed_tag/photocraft-99.0.0-linux-x86_64.AppImage".into(),
+        name: "app-99.0.0-linux-x86_64.AppImage".into(),
+        url: "/sankasi/app/releases/download/unparsed_tag/app-99.0.0-linux-x86_64.AppImage".into(),
         ..Asset::default()
     };
     assert!(bind_artifact_version(app, &release, &bad_tag).is_err());
 
-    // storytold/craft-launcher#764: another app's release with the right tag and name passes
+    // sankasi/craft-launcher#764: another app's release with the right tag and name passes
     // the bind (it reads only the path after `/releases/download/`), but the check before the
     // download refuses it.
     let other_repo = Asset {
-        name: "photocraft-99.0.0-linux-x86_64.AppImage".into(),
-        url: "https://github.com/storytold/vectorcraft/releases/download/v99.0.0/photocraft-99.0.0-linux-x86_64.AppImage".into(),
+        name: "app-99.0.0-linux-x86_64.AppImage".into(),
+        url: "/sankasi/app/releases/download/v99.0.0/app-99.0.0-linux-x86_64.AppImage".into(),
         ..Asset::default()
     };
     assert!(bind_artifact_version(app, &release, &other_repo).is_ok());
@@ -536,7 +536,7 @@ fn install_rejects_an_artifact_whose_version_is_not_the_advertised_one() {
     let mut foreign_sums = release.clone();
     foreign_sums.assets.push(Asset {
         name: "SHA256SUMS.txt".into(),
-        url: "https://github.com/storytold/vectorcraft/releases/download/v99.0.0/SHA256SUMS.txt".into(),
+        url: "/sankasi/app/releases/download/v99.0.0/SHA256SUMS.txt".into(),
         ..Asset::default()
     });
     assert!(check_download_link(app, &foreign_sums, &good).is_err());
@@ -544,13 +544,13 @@ fn install_rejects_an_artifact_whose_version_is_not_the_advertised_one() {
     // A release the feed reads from a renamed repository records it, and its links are
     // checked against that one; the same links are refused for a release that doesn't.
     let renamed =
-        release::release_from_sums("storytold/photocraft-next", "v0.5.0", &[("a".repeat(64), "photocraft-0.5.0-linux-x86_64.AppImage".into())]);
+        release::release_from_sums("sankasi/app-next", "v0.5.0", &[("a".repeat(64), "app-0.5.0-linux-x86_64.AppImage".into())]);
     assert!(check_download_link(app, &renamed, &renamed.assets[0]).is_ok());
     let unrecorded = Release { repo: String::new(), ..renamed.clone() };
     assert!(check_download_link(app, &unrecorded, &unrecorded.assets[0]).is_err());
 
     // A `+` written plainly, as an older launcher's feed and saved releases have it, passes.
-    let plus = release::release_from_sums(app.repo, "v1.0.0+b.1", &[("a".repeat(64), "photocraft-1.0.0+b.1-linux-x86_64.AppImage".into())]);
+    let plus = release::release_from_sums(app.repo, "v1.0.0+b.1", &[("a".repeat(64), "app-1.0.0+b.1-linux-x86_64.AppImage".into())]);
     let mut plain = plus.clone();
     for a in &mut plain.assets {
         a.url = a.url.replace("%2B", "+");
@@ -574,7 +574,7 @@ fn an_oversized_pax_record_is_refused_before_tar_buffers_it() {
     gz.write_all(header.as_bytes()).unwrap();
     gz.write_all(&vec![b'a'; (1 << 20) + 512]).unwrap();
     gz.finish().unwrap();
-    let err = tree::unpack(App::by_id("wordcraft").unwrap(), &file, &dir.path().join("staging")).unwrap_err();
+    let err = tree::unpack(App::by_id("app").unwrap(), &file, &dir.path().join("staging")).unwrap_err();
     assert!(err.contains("oversized metadata"), "{err}");
 }
 
@@ -588,11 +588,11 @@ fn install_accepts_a_plus_release_up_to_the_download() {
     let http = Http::new(crate::TEST_AGENT).unwrap();
     let phase = &mut |_| ();
     let locations = InstallLocations::default();
-    let app = App::by_id("photocraft").unwrap();
-    let name = "photocraft-1.0.0+build.1-linux-x86_64.AppImage";
+    let app = App::by_id("app").unwrap();
+    let name = "app-1.0.0+build.1-linux-x86_64.AppImage";
     let release = release::release_from_sums(app.repo, "v1.0.0+build.1", &[("a".repeat(64), name.to_string())]);
     let asset = release.assets[0].clone();
-    assert!(asset.url.ends_with("/download/v1.0.0%2Bbuild.1/photocraft-1.0.0%2Bbuild.1-linux-x86_64.AppImage"), "{}", asset.url);
+    assert!(asset.url.ends_with("/download/v1.0.0%2Bbuild.1/app-1.0.0%2Bbuild.1-linux-x86_64.AppImage"), "{}", asset.url);
     assert_eq!(bind_artifact_version(app, &release, &asset), Ok(()));
 
     let stop = Stop::default();
@@ -611,16 +611,16 @@ fn install_accepts_a_plus_release_up_to_the_download() {
 #[trial]
 fn a_download_that_fails_its_checksum_replaces_nothing() {
     use crate::http::tests::{Reply, body, serve};
-    let app = App::by_id("photocraft").unwrap();
+    let app = App::by_id("app").unwrap();
     let (body, sha) = body();
     let (url, requests) = serve(body.clone(), vec![Reply::Corrupt, Reply::Corrupt]);
-    let name = "photocraft-0.5.0-linux-x86_64.AppImage";
+    let name = "app-0.5.0-linux-x86_64.AppImage";
     let asset = Asset { name: name.into(), size: body.len() as u64, url, sha256: Some(sha) };
     let release = Release { version: version::parse("0.5.0"), tag: "v0.5.0".into(), assets: vec![asset.clone()], ..Release::default() };
     let dir = tempfile::tempdir().unwrap();
     let paths = Paths::under(dir.path());
     let http = Http::new(crate::TEST_AGENT).unwrap();
-    let old = dir.path().join("Apps").join("PhotoCraft.AppImage");
+    let old = dir.path().join("Apps").join("Sankasi app.AppImage");
     std::fs::create_dir_all(old.parent().unwrap()).unwrap();
     std::fs::write(&old, b"the installed 0.4.0").unwrap();
     let installed = Installed {
@@ -662,13 +662,13 @@ fn install_refuses_while_the_installed_copy_is_running() {
     let http = Http::new(crate::TEST_AGENT).unwrap();
     let phase = &mut |_| ();
     let locations = InstallLocations::default();
-    let app = App::by_id("photocraft").unwrap();
-    let name = "photocraft-0.5.0-linux-x86_64.AppImage";
+    let app = App::by_id("app").unwrap();
+    let name = "app-0.5.0-linux-x86_64.AppImage";
     let release = release::release_from_sums(app.repo, "v0.5.0", &[("a".repeat(64), name.to_string())]);
     #[cfg(windows)]
     let location = std::env::current_exe().unwrap().display().to_string();
     #[cfg(unix)]
-    let location = dir.path().join("PhotoCraft.AppImage").display().to_string();
+    let location = dir.path().join("Sankasi app.AppImage").display().to_string();
     #[cfg(unix)]
     let _probe = crate::process::tests::RunningProbe::start(&location);
     assert!(process::is_running(Path::new(&location)), "{location} should be seen as running");
@@ -865,12 +865,12 @@ pub(crate) mod macos_checks {
     use crate::process::HelperFailure;
 
     fn photocraft() -> &'static App {
-        crate::SUITE.iter().find(|a| a.id == "photocraft").unwrap()
+        crate::SUITE.iter().find(|a| a.id == "app").unwrap()
     }
 
     /// A minimal `PhotoCraft.app` at `dir`, reporting `version`.
     fn bundle(dir: &Path, version: &str) -> PathBuf {
-        let app = dir.join("PhotoCraft.app");
+        let app = dir.join("Sankasi app.app");
         let contents = app.join("Contents");
         std::fs::create_dir_all(contents.join("MacOS")).unwrap();
         std::fs::write(
@@ -883,7 +883,7 @@ pub(crate) mod macos_checks {
             ),
         )
         .unwrap();
-        std::fs::write(contents.join("MacOS/PhotoCraft"), version).unwrap();
+        std::fs::write(contents.join("MacOS/Sankasi app"), version).unwrap();
         app
     }
 
@@ -912,7 +912,7 @@ pub(crate) mod macos_checks {
     fn dmg(dir: &Path, version: &str) -> PathBuf {
         let src = dir.join(format!("src-{version}"));
         bundle(&src, version);
-        let dmg = dir.join(format!("photocraft-{version}-macos-universal.dmg"));
+        let dmg = dir.join(format!("app-{version}-macos-universal.dmg"));
         let _one_at_a_time = macos::disk_image_turn();
         let output = hdiutil(&[
             "create".as_ref(),
@@ -920,7 +920,7 @@ pub(crate) mod macos_checks {
             "-format".as_ref(),
             "UDZO".as_ref(),
             "-volname".as_ref(),
-            "PhotoCraft".as_ref(),
+            "Sankasi app".as_ref(),
             "-srcfolder".as_ref(),
             src.as_os_str(),
             dmg.as_os_str(),
@@ -1029,7 +1029,7 @@ pub(crate) mod macos_checks {
     #[trial]
     fn a_job_canceled_while_it_waits_for_the_signature_check_stops_there() {
         let refused = behind_a_running_check(|_| {
-            let bundle = Path::new("/private/owned/PhotoCraft.app");
+            let bundle = Path::new("/private/owned/Sankasi app.app");
             let expect = Expect { team: Some(TEAM_ID), version: None, quit_first: false };
             let stop = Stop::default();
             let mut cancel_when_waiting = |p| {
@@ -1049,7 +1049,7 @@ pub(crate) mod macos_checks {
     }
 
     fn version_at(app: &Path) -> String {
-        std::fs::read_to_string(app.join("Contents/MacOS/PhotoCraft")).unwrap()
+        std::fs::read_to_string(app.join("Contents/MacOS/Sankasi app")).unwrap()
     }
 
     /// The stand-in for `codesign` opens the app, so the app is running only once the check
@@ -1065,7 +1065,7 @@ pub(crate) mod macos_checks {
             Ok(String::new())
         };
         let result = place_checked(photocraft(), &staged, &installed, &expect, run, |_| Ok(opened.get()));
-        assert_eq!(result, Err("PhotoCraft is running. Quit it, then try again.".into()));
+        assert_eq!(result, Err("Sankasi app is running. Quit it, then try again.".into()));
         assert_eq!(version_at(&installed), "0.5.0");
     }
 
@@ -1102,7 +1102,7 @@ pub(crate) mod macos_checks {
         let mut ended = std::process::Command::new("/usr/bin/true").spawn().unwrap();
         let pid = ended.id();
         ended.wait().unwrap();
-        let mount = paths.cache.join(format!("mount-photocraft-{pid}-1"));
+        let mount = paths.cache.join(format!("mount-app-{pid}-1"));
         std::fs::create_dir_all(&mount).unwrap();
         // One request at a time, as in `dmg`. A detach elsewhere can still keep the disk-image
         // helper busy, and it turns the attach away; the test's `hdiutil` helper then asks again.
@@ -1121,18 +1121,18 @@ pub(crate) mod macos_checks {
         };
         let _attached = Attached(mount.clone());
         assert!(output.status.success(), "hdiutil attach failed: {}", String::from_utf8_lossy(&output.stderr).trim());
-        let staging = apps.join(format!(".artcraft-launcher-staging-{pid}-Ab12Cd"));
+        let staging = apps.join(format!(".app-launcher-staging-{pid}-Ab12Cd"));
         bundle(&staging, "0.6.0");
-        std::fs::write(staging.join(".artcraft-launcher-staging"), "").unwrap();
+        std::fs::write(staging.join(".app-launcher-staging"), "").unwrap();
 
         let result =
             install_dmg(photocraft(), &image, Some(&existing), None, false, &paths, &Expect { team: None, version: None, quit_first: false });
         assert_eq!(result, Ok(current.clone()));
-        assert_eq!(std::fs::read_to_string(current.join("Contents/MacOS/PhotoCraft")).unwrap(), "0.6.0");
+        assert_eq!(std::fs::read_to_string(current.join("Contents/MacOS/Sankasi app")).unwrap(), "0.6.0");
         assert!(!mount.exists(), "the earlier install's image is still attached");
         assert_eq!(
             std::fs::read_dir(&apps).unwrap().map(|e| e.unwrap().file_name()).collect::<Vec<_>>(),
-            [std::ffi::OsString::from("PhotoCraft.app")]
+            [std::ffi::OsString::from("Sankasi app.app")]
         );
         let mounts = std::fs::read_dir(&paths.cache).unwrap().filter(|e| e.as_ref().unwrap().file_name().to_string_lossy().starts_with("mount-"));
         assert_eq!(mounts.count(), 0);
@@ -1144,9 +1144,9 @@ pub(crate) mod macos_checks {
         let apps = dir.path().join("Applications");
         let (ended, running, ours) = (4_000_001, 4_000_002, std::process::id());
         let staging = |pid: u32, rest: &str| {
-            let folder = apps.join(format!(".artcraft-launcher-staging-{pid}-{rest}"));
+            let folder = apps.join(format!(".app-launcher-staging-{pid}-{rest}"));
             bundle(&folder, "0.6.0");
-            std::fs::write(folder.join(".artcraft-launcher-staging"), "").unwrap();
+            std::fs::write(folder.join(".app-launcher-staging"), "").unwrap();
             folder
         };
         let left = staging(ended, "Ab12Cd");
@@ -1158,32 +1158,32 @@ pub(crate) mod macos_checks {
             staging(ended, "Ab12Cd7"),
             staging(ended, "Ab-2Cd"),
             // Without the marker, a folder with something in it may be the user's.
-            bundle(&apps.join(format!(".artcraft-launcher-staging-{ended}-Yz34Ab")), "0.6.0"),
+            bundle(&apps.join(format!(".app-launcher-staging-{ended}-Yz34Ab")), "0.6.0"),
             // A backup may hold the only copy of the app.
-            bundle(&apps.join(".artcraft-launcher-backup-Mn78Op/old"), "0.5.0"),
-            bundle(&apps.join(format!(".artcraft-launcher-staging-{ended}")), "0.6.0"),
-            bundle(&apps.join(format!(".artcraft-launcher-staging-x{ended}-Uv12Wx")), "0.6.0"),
+            bundle(&apps.join(".app-launcher-backup-Mn78Op/old"), "0.5.0"),
+            bundle(&apps.join(format!(".app-launcher-staging-{ended}")), "0.6.0"),
+            bundle(&apps.join(format!(".app-launcher-staging-x{ended}-Uv12Wx")), "0.6.0"),
             bundle(&apps, "0.5.0"),
         ];
         // An install that stopped before it wrote the marker.
-        let empty = apps.join(format!(".artcraft-launcher-staging-{ended}-Zz99Yy"));
+        let empty = apps.join(format!(".app-launcher-staging-{ended}-Zz99Yy"));
         std::fs::create_dir(&empty).unwrap();
-        let file = apps.join(format!(".artcraft-launcher-staging-{ended}-file"));
+        let file = apps.join(format!(".app-launcher-staging-{ended}-file"));
         std::fs::write(&file, "the user's").unwrap();
         let elsewhere = bundle(&dir.path().join("Elsewhere"), "0.4.0");
-        let link = apps.join(format!(".artcraft-launcher-staging-{ended}-link"));
+        let link = apps.join(format!(".app-launcher-staging-{ended}-link"));
         std::os::unix::fs::symlink(elsewhere.parent().unwrap(), &link).unwrap();
         // Staging folders of launcher versions that didn't record the process.
-        let old = bundle(&apps.join(".artcraft-launcher-Qr90St"), "0.6.0");
+        let old = bundle(&apps.join(".app-launcher-Qr90St"), "0.6.0");
         let old_kept = [
-            bundle(&apps.join(".artcraft-launcher-Qr90St7"), "0.6.0"),
+            bundle(&apps.join(".app-launcher-Qr90St7"), "0.6.0"),
             {
-                let two = bundle(&apps.join(".artcraft-launcher-St12Uv"), "0.6.0");
-                std::fs::write(apps.join(".artcraft-launcher-St12Uv/notes.txt"), "the user's").unwrap();
+                let two = bundle(&apps.join(".app-launcher-St12Uv"), "0.6.0");
+                std::fs::write(apps.join(".app-launcher-St12Uv/notes.txt"), "the user's").unwrap();
                 two
             },
             {
-                let other = apps.join(".artcraft-launcher-Wx34Yz/VectorCraft.app");
+                let other = apps.join(".app-launcher-Wx34Yz/Sankasi app.app");
                 std::fs::create_dir_all(&other).unwrap();
                 other
             },
@@ -1201,7 +1201,7 @@ pub(crate) mod macos_checks {
         for path in kept.iter().chain([&file, &link, &old]).chain(&old_kept) {
             assert!(path.exists(), "{} was removed", path.display());
         }
-        assert_eq!(std::fs::read_to_string(elsewhere.join("Contents/MacOS/PhotoCraft")).unwrap(), "0.4.0");
+        assert_eq!(std::fs::read_to_string(elsewhere.join("Contents/MacOS/Sankasi app")).unwrap(), "0.4.0");
 
         // A minute short of a day later, and then a day later, with every process still in the
         // same state.
@@ -1225,16 +1225,16 @@ pub(crate) mod macos_checks {
             std::fs::create_dir(&path).unwrap();
             path
         };
-        let left = folder(format!("mount-photocraft-{ended}-1"));
-        let busy = folder(format!("mount-photocraft-{ended}-2"));
-        let own_left = folder(format!("mount-photocraft-{ours}-3"));
-        let own_in_use = folder(format!("mount-photocraft-{ours}-4"));
+        let left = folder(format!("mount-app-{ended}-1"));
+        let busy = folder(format!("mount-app-{ended}-2"));
+        let own_left = folder(format!("mount-app-{ours}-3"));
+        let own_in_use = folder(format!("mount-app-{ours}-4"));
         let _in_use = super::macos::InUse::new(&own_in_use);
         let kept = [
-            folder(format!("mount-photocraft-{running}-5")),
-            folder(format!("mount-vectorcraft-{ended}-6")),
-            folder(format!("mount-photocraft-{ended}-x7")),
-            folder(format!("mount-photocraft-{ended}")),
+            folder(format!("mount-app-{running}-5")),
+            folder(format!("mount-app-{ended}-6")),
+            folder(format!("mount-app-{ended}-x7")),
+            folder(format!("mount-app-{ended}")),
             folder("downloads".into()),
         ];
 
@@ -1263,7 +1263,7 @@ pub(crate) mod macos_checks {
     #[trial]
     fn an_ended_mount_is_removed_after_a_busy_detach_succeeds() {
         let dir = tempfile::tempdir().unwrap();
-        let mount = dir.path().join("mount-photocraft-4000001-1");
+        let mount = dir.path().join("mount-app-4000001-1");
         std::fs::create_dir(&mount).unwrap();
         let attempts = std::cell::Cell::new(0);
         let waits = std::cell::Cell::new(0);
@@ -1289,7 +1289,7 @@ pub(crate) mod macos_checks {
     #[trial]
     fn a_mount_that_stays_busy_is_left_after_bounded_cleanup() {
         let dir = tempfile::tempdir().unwrap();
-        let mount = dir.path().join("mount-photocraft-4000001-1");
+        let mount = dir.path().join("mount-app-4000001-1");
         std::fs::create_dir(&mount).unwrap();
         let attempts = std::cell::Cell::new(0);
         let waits = std::cell::Cell::new(0);
@@ -1322,11 +1322,11 @@ pub(crate) mod macos_checks {
                 .collect();
             format!("<dict><key>image-path</key><string>{path}</string><key>system-entities</key><array>{entities}</array></dict>")
         };
-        let ours = "/Users/a/Library/Caches/craft/photocraft-0.6.0.dmg";
+        let ours = "/Users/a/Library/Caches/craft/app-0.6.0.dmg";
         let info = format!(
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict><key>images</key><array>{}{}{}{}</array></dict></plist>",
             image(ours, &[("/dev/disk5", None), ("/dev/disk5s1", None), ("/dev/disk9", None)]),
-            image(ours, &[("/dev/disk6", None), ("/dev/disk6s1", Some("/Users/a/Library/Caches/craft/mount-photocraft-1-2"))]),
+            image(ours, &[("/dev/disk6", None), ("/dev/disk6s1", Some("/Users/a/Library/Caches/craft/mount-app-1-2"))]),
             image("/Users/a/Downloads/other.dmg", &[("/dev/disk7", None)]),
             image(&format!("/private{ours}"), &[("/dev/disk8", None)]),
         );

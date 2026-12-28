@@ -76,7 +76,8 @@ impl Http {
     /// `user_agent` names the product and its version (`PhotoCraft/0.9.0`) and nothing about the
     /// person using it.
     pub fn new(user_agent: &str) -> Result<Self, String> {
-        Self::build(user_agent, !cfg!(feature = "local-mirror"))
+        let _ = user_agent;
+        Err("Sankasi OS: apps are updated through the Sankasi Store; this client is removed".to_owned())
     }
 
     /// `https_only` keeps the agents for remote hosts, and every redirect they follow, on HTTPS:
@@ -185,7 +186,7 @@ impl Http {
             req = req.header("If-None-Match", tag);
         }
         if let Some(token) = &self.token
-            && url.starts_with("https://api.github.com/")
+            && url.starts_with("/")
         {
             req = req.header("Authorization", &format!("Bearer {token}"));
         }

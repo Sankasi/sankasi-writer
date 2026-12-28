@@ -125,31 +125,31 @@ pub(crate) mod tests {
 
     #[trial]
     fn parses_flatpak_list_with_origin_and_spots_flatpark() {
-        let text = "ai.storyteller.photocraft\t0.19.0\tflatpark\tuser\nai.storyteller.cadcraft\t0.16.0\tcadcraft-origin\tsystem\nai.storyteller.wordcraft\t0.14.0\t\t\n";
+        let text = "ai.storyteller.app\t0.19.0\tflatpark\tuser\nai.storyteller.app\t0.16.0\tcadcraft-origin\tsystem\nai.storyteller.app\t0.14.0\t\t\n";
         let list = parse_flatpak_list_with_origin(text);
         assert_eq!(
             list,
             [
-                ("ai.storyteller.photocraft".into(), "0.19.0".into(), Some("flatpark".into()), Some("user".into())),
-                ("ai.storyteller.cadcraft".into(), "0.16.0".into(), Some("cadcraft-origin".into()), Some("system".into())),
-                ("ai.storyteller.wordcraft".into(), "0.14.0".into(), None, None),
+                ("ai.storyteller.app".into(), "0.19.0".into(), Some("flatpark".into()), Some("user".into())),
+                ("ai.storyteller.app".into(), "0.16.0".into(), Some("app-origin".into()), Some("system".into())),
+                ("ai.storyteller.app".into(), "0.14.0".into(), None, None),
             ]
         );
         assert!(is_flatpark_origin("flatpark"));
         assert!(is_flatpark_origin("FlatPark"));
         assert!(is_flatpark_origin("flatpark-origin"));
-        assert!(!is_flatpark_origin("cadcraft-origin"));
+        assert!(!is_flatpark_origin("app-origin"));
         assert!(!is_flatpark_origin("flathub"));
         assert!(!is_flatpark_origin(""));
     }
 
     #[trial]
     fn flatpak_find_prioritizes_user_over_system() {
-        let photo = App::by_id("photocraft").unwrap();
+        let photo = App::by_id("app").unwrap();
         let installed = vec![
             Package {
                 manager: InstallSource::Flatpak,
-                name: "ai.storyteller.photocraft".into(),
+                name: "ai.storyteller.app".into(),
                 version: "0.18.0".into(),
                 user: false,
                 origin: Some("flathub".into()),
@@ -157,7 +157,7 @@ pub(crate) mod tests {
             },
             Package {
                 manager: InstallSource::Flatpak,
-                name: "ai.storyteller.photocraft".into(),
+                name: "ai.storyteller.app".into(),
                 version: "0.19.0".into(),
                 user: true,
                 origin: Some("flatpark".into()),
@@ -172,13 +172,13 @@ pub(crate) mod tests {
     }
 }
 
-/// Matches the OCI URL from <https://getartcraft.com/artcraft-oci.flatpakrepo>,
+/// Matches the OCI URL from <https://sankasi.invalid/artcraft-oci.flatpakrepo>,
 /// independently of its local remote name (normally `artcraft-oci`).
 pub fn is_artcraft_remote(origin: &str, remotes: &str) -> bool {
     remotes.lines().any(|line| {
         let Some((name, url)) = line.split_once('\t') else { return false };
         let url = url.trim().trim_end_matches('/');
-        name.trim() == origin && url == "oci+https://getartcraft.com"
+        name.trim() == origin && url == "oci+https://sankasi.invalid"
     })
 }
 
@@ -189,19 +189,19 @@ pub(crate) mod remote_url_tests {
 
     #[trial]
     fn recognizes_custom_names_and_rejects_unrelated_urls() {
-        assert!(is_artcraft_remote("artcraft-oci", "artcraft-oci\toci+https://getartcraft.com\n"));
-        assert!(is_artcraft_remote("custom", "custom\toci+https://getartcraft.com/\n"));
+        assert!(is_artcraft_remote("app-oci", "app-oci\toci+https://sankasi.invalid\n"));
+        assert!(is_artcraft_remote("custom", "custom\toci+https://sankasi.invalid/\n"));
         for url in [
-            "oci+https://getartcraft.com.evil",
-            "oci+https://getartcraft.com/other",
-            "oci+http://getartcraft.com",
-            "https://getartcraft.com/linux",
-            "https://getartcraft.com/artcraft-oci.flatpakrepo",
-            "https://getartcraft.com",
+            "oci+https://sankasi.invalid.evil",
+            "oci+https://sankasi.invalid/other",
+            "oci+http://sankasi.invalid",
+            "https://sankasi.invalid/linux",
+            "https://sankasi.invalid/app-oci.flatpakrepo",
+            "https://sankasi.invalid",
         ] {
             assert!(!is_artcraft_remote("custom", &format!("custom\t{url}")));
         }
-        assert!(!is_artcraft_remote("other", "custom\toci+https://getartcraft.com"));
+        assert!(!is_artcraft_remote("other", "custom\toci+https://sankasi.invalid"));
     }
 }
 
@@ -215,7 +215,7 @@ pub(crate) fn oci_ref_available(reference: &str, expected: &version::Version, li
         }
         let candidate = fields.next().and_then(|value| version::parse(value.trim()));
         if candidate.as_ref() != Some(expected) {
-            return Err("The ArtCraft OCI repository does not yet provide the selected version".into());
+            return Err("The Sankasi app OCI repository does not yet provide the selected version".into());
         }
         return Ok(true);
     }
@@ -230,10 +230,10 @@ pub(crate) mod migration_tests {
 
     #[trial]
     fn migration_requires_the_exact_ref_and_selected_version() {
-        let reference = "app/ai.storyteller.photocraft/x86_64/stable";
+        let reference = "app/ai.storyteller.app/x86_64/stable";
         let expected = version::parse("1.2.3").unwrap();
         assert_eq!(oci_ref_available(reference, &expected, &format!("{reference}\t1.2.3")), Ok(true));
-        assert_eq!(oci_ref_available(reference, &expected, "app/ai.storyteller.photocraft/aarch64/stable\t1.2.3"), Ok(false));
+        assert_eq!(oci_ref_available(reference, &expected, "app/ai.storyteller.app/aarch64/stable\t1.2.3"), Ok(false));
         for value in ["", "1.2.2", "1.2.4", "unknown"] {
             assert!(oci_ref_available(reference, &expected, &format!("{reference}\t{value}")).is_err());
         }
@@ -264,7 +264,7 @@ pub(crate) mod remote_ownership_tests {
     fn only_confirmed_empty_urls_allow_bundle_replacement() {
         assert!(!remote_manages_flatpak("app-origin", "app-origin\t\n"));
         assert!(remote_manages_flatpak("renamed", "renamed\thttps://example.org/repo\n"));
-        assert!(remote_manages_flatpak("renamed", "renamed\toci+https://getartcraft.com\n"));
+        assert!(remote_manages_flatpak("renamed", "renamed\toci+https://sankasi.invalid\n"));
         assert!(remote_manages_flatpak("missing", "other\t\n"));
         assert!(!remote_manages_flatpak("app-origin", "app-origin"));
     }

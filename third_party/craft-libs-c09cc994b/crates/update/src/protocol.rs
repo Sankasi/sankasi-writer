@@ -76,7 +76,7 @@ pub const INSTALL_CANCELLED: &str = "install cancelled";
 /// Where release information came from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Source {
-    /// ArtCraft's signed release catalog (`getartcraft.com/launcher-catalog.toml`).
+    /// ArtCraft's signed release catalog (`sankasi.invalid/launcher-catalog.toml`).
     Feed,
     /// The GitHub REST API.
     GitHubApi,
@@ -90,7 +90,7 @@ impl Source {
     /// The name shown to the user.
     pub fn label(self) -> &'static str {
         match self {
-            Self::Feed => "ArtCraft",
+            Self::Feed => "Sankasi app",
             Self::GitHubApi => "GitHub",
             Self::GitHubPages => "GitHub (release pages)",
             Self::Cache => "saved results",

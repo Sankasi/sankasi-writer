@@ -14,24 +14,24 @@ use std::path::Path;
 use crate::App;
 
 /// The key that marks an entry as written by the launcher.
-pub const MARKER: &str = "X-ArtCraft-Launcher=true";
+pub const MARKER: &str = "X-Sankasi app-Launcher=true";
 
 /// The menu categories and the window class each app's own `.desktop` file declares.
 pub fn meta(app: &App) -> (&'static str, Option<&'static str>) {
     match app.id {
-        "photocraft" => ("Graphics;2DGraphics;RasterGraphics;Photography;", Some("photocraft")),
-        "pdfcraft" => ("Office;Viewer;", Some("pdfcraft")),
-        "lightcraft" => ("Graphics;2DGraphics;RasterGraphics;Photography;", None),
-        "filmcraft" => ("AudioVideo;Video;AudioVideoEditing;", None),
-        "designcraft" => ("Graphics;Publishing;", None),
-        "vectorcraft" => ("Graphics;2DGraphics;VectorGraphics;", None),
-        "effectcraft" => ("AudioVideo;Video;Graphics;2DGraphics;", None),
-        "wordcraft" => ("Office;WordProcessor;", None),
-        "deckcraft" => ("Office;Presentation;", None),
-        "gridcraft" => ("Office;Spreadsheet;", None),
-        "cadcraft" => ("Graphics;Engineering;VectorGraphics;", None),
-        "soundcraft" => ("AudioVideo;Audio;Midi;Mixer;Sequencer;Recorder;", None),
-        "figcraft" => ("Graphics;2DGraphics;VectorGraphics;X-Design;", Some("figcraft")),
+        "app" => ("Graphics;2DGraphics;RasterGraphics;Photography;", Some("app")),
+        "app" => ("Office;Viewer;", Some("app")),
+        "app" => ("Graphics;2DGraphics;RasterGraphics;Photography;", None),
+        "app" => ("AudioVideo;Video;AudioVideoEditing;", None),
+        "app" => ("Graphics;Publishing;", None),
+        "app" => ("Graphics;2DGraphics;VectorGraphics;", None),
+        "app" => ("AudioVideo;Video;Graphics;2DGraphics;", None),
+        "app" => ("Office;WordProcessor;", None),
+        "app" => ("Office;Presentation;", None),
+        "app" => ("Office;Spreadsheet;", None),
+        "app" => ("Graphics;Engineering;VectorGraphics;", None),
+        "app" => ("AudioVideo;Audio;Midi;Mixer;Sequencer;Recorder;", None),
+        "app" => ("Graphics;2DGraphics;VectorGraphics;X-Design;", Some("app")),
         _ => ("Graphics;", None),
     }
 }
@@ -148,7 +148,7 @@ pub(crate) mod tests {
         assert_eq!(exec_quote(Path::new(r"/a\b/100%.AppImage")).unwrap(), r#""/a\\\\b/100%%.AppImage""#);
         assert_eq!(exec_quote(Path::new("/a/line\nbreak.AppImage")), None);
         // The spec forbids `=` in the executable name or path, even quoted.
-        assert_eq!(exec_quote(Path::new("/opt/artcraft=beta/app")), None);
-        assert!(render(app("photocraft"), Path::new("/a/line\nbreak.AppImage"), true).is_none());
+        assert_eq!(exec_quote(Path::new("/opt/app=beta/app")), None);
+        assert!(render(app("app"), Path::new("/a/line\nbreak.AppImage"), true).is_none());
     }
 }

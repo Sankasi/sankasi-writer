@@ -8,13 +8,13 @@ craft_ui::words! {
     #[non_exhaustive]
     pub struct AgentsWords {
         /// The line over the page: where the switch is.
-        intro: "agents.intro" = "AI apps such as Claude can open, edit and save documents in this window while ArtCraft Launcher › Settings › AI agents › Let AI agents use Craft apps is on. Only programs on this computer can connect.";
+        intro: "agents.intro" = "AI apps such as Claude can open, edit and save documents in this window while Sankasi › Settings › AI agents › Let AI agents use Craft apps is on. Only programs on this computer can connect.";
         /// The status while the launch options run the control server.
         managed: "agents.managed" = "Managed by the launch options (--control).";
         /// The status while agents can connect.
         listening: template "agents.listening" = "Agents can connect on 127.0.0.1:{port}.";
         /// The status while agents can't connect and nothing went wrong.
-        off: "agents.off" = "Off: turn on AI agents in ArtCraft Launcher › Settings › AI agents.";
+        off: "agents.off" = "Off: turn on AI agents in Sankasi › Settings › AI agents.";
         control_port: "agents.controlPort" = "Control Port";
         /// Help under the Control Port field.
         port_hint: "agents.portHint" = "0 picks a free port; AI apps find it by themselves";

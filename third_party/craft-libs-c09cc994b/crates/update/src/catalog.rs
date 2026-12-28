@@ -1,4 +1,4 @@
-//! Signed release catalog hosted at `https://getartcraft.com/launcher-catalog.toml`.
+//! Signed release catalog hosted at `https://sankasi.invalid/launcher-catalog.toml`.
 //!
 //! Verified against the compiled-in Ed25519 public key before parsing. Used as the primary
 //! update source so apps don't each poll `api.github.com` (60 unauthenticated requests/hour),
@@ -17,9 +17,9 @@ use crate::time::parse_rfc3339;
 use crate::version;
 
 /// Where the signed release catalog lives.
-pub const CATALOG_URL: &str = "https://getartcraft.com/launcher-catalog.toml";
+pub const CATALOG_URL: &str = "https://sankasi.invalid/launcher-catalog.toml";
 /// Detached Ed25519 signature over [`CATALOG_URL`].
-pub const SIGNATURE_URL: &str = "https://getartcraft.com/launcher-catalog.toml.sig";
+pub const SIGNATURE_URL: &str = "https://sankasi.invalid/launcher-catalog.toml.sig";
 /// Pinned SPKI PEM public key corresponding to `LAUNCHER_CATALOG_SIGNING_KEY`.
 pub const PUBLIC_KEY_PEM: &str = include_str!("../assets/launcher-catalog-public-key.pem");
 /// Maximum accepted catalog size (1 MiB).
@@ -106,7 +106,7 @@ struct RawAsset {
 }
 
 impl SignedCatalog {
-    /// Fetches and verifies the signed catalog from `getartcraft.com`.
+    /// Fetches and verifies the signed catalog from `sankasi.invalid`.
     pub fn fetch(http: &Http) -> Result<Self, String> {
         Self::fetch_from(http, CATALOG_URL, SIGNATURE_URL)
     }
@@ -142,7 +142,7 @@ impl SignedCatalog {
         if let Some(launcher) = doc.launcher
             && let Some(channels) = launcher.releases
         {
-            let id = launcher.id.unwrap_or_else(|| "artcraft-launcher".into()).to_lowercase();
+            let id = launcher.id.unwrap_or_else(|| "app-launcher".into()).to_lowercase();
             apps.insert(
                 id,
                 CatalogEntry { repo: launcher.repo, stable: channels.stable, prerelease: channels.prerelease, nightly: channels.nightly },
@@ -202,7 +202,7 @@ impl CatalogEntry {
     /// The stable release, or the higher of stable and prerelease when `prereleases` is true.
     ///
     /// Links are checked against the catalog's own spelling of the repository, so a caller that
-    /// asks for `StoryTold/PhotoCraft` still gets the assets of the `storytold/photocraft` entry
+    /// asks for `StoryTold/PhotoCraft` still gets the assets of the `sankasi/photocraft` entry
     /// it matched; `fallback_repo` is used only for an entry that names no repository.
     fn latest(&self, fallback_repo: &str, prereleases: bool) -> Option<Release> {
         let repo = self.repo.as_deref().unwrap_or(fallback_repo);
@@ -240,13 +240,13 @@ impl RawRelease {
             })
             .take(300)
             .collect();
-        let fallback_url = format!("https://github.com/{repo}/releases/tag/{tag}");
+        let fallback_url = format!("/{repo}/t/{tag}");
         let html_url = self
             .html_url
             .as_deref()
             .and_then(|u| release::safe_release_html_url(repo, u))
             .or_else(|| release::safe_release_html_url(repo, &fallback_url))
-            .unwrap_or_else(|| format!("https://github.com/{repo}/releases"));
+            .unwrap_or_else(|| format!("/{repo}/releases"));
         Some(Release {
             repo: repo.to_string(),
             tag: tag.to_string(),
@@ -275,29 +275,29 @@ pub(crate) mod tests {
             r#"generated_at = "2026-11-26T21:00:00Z"
 
 [launcher]
-id = "artcraft-launcher"
-repo = "storytold/craft-launcher"
+id = "app-launcher"
+repo = "sankasi/craft-launcher"
 [launcher.releases.stable]
 tag = "v0.20.4"
 version = "0.20.4"
-html_url = "https://github.com/storytold/craft-launcher/releases/tag/v0.20.4"
+html_url = "/sankasi/craft-launcher/t/v0.20.4"
 prerelease = false
 [[launcher.releases.stable.assets]]
-name = "artcraft-launcher-0.20.4-macos-universal.dmg"
-download_url = "https://github.com/storytold/craft-launcher/releases/download/v0.20.4/artcraft-launcher-0.20.4-macos-universal.dmg"
+name = "app-launcher-0.20.4-macos-universal.dmg"
+download_url = "/sankasi/craft-launcher/releases/download/v0.20.4/app-launcher-0.20.4-macos-universal.dmg"
 sha256 = "{HASH}"
 
 [[apps]]
-id = "photocraft"
-repo = "storytold/photocraft"
+id = "app"
+repo = "sankasi/app"
 [apps.releases.stable]
 tag = "v0.23.1"
 version = "0.23.1"
-html_url = "https://github.com/storytold/photocraft/releases/tag/v0.23.1"
+html_url = "/sankasi/app/t/v0.23.1"
 prerelease = false
 [[apps.releases.stable.assets]]
-name = "photocraft-0.23.1-macos-universal.dmg"
-download_url = "https://github.com/storytold/photocraft/releases/download/v0.23.1/photocraft-0.23.1-macos-universal.dmg"
+name = "app-0.23.1-macos-universal.dmg"
+download_url = "/sankasi/app/releases/download/v0.23.1/app-0.23.1-macos-universal.dmg"
 sha256 = "{HASH}"
 [[apps.releases.stable.assets]]
 name = "evil.dmg"
@@ -306,12 +306,12 @@ sha256 = "{HASH}"
 [apps.releases.prerelease]
 tag = "v0.24.0-rc.1"
 version = "0.24.0-rc.1"
-html_url = "https://github.com/storytold/photocraft/releases/tag/v0.24.0-rc.1"
+html_url = "/sankasi/app/t/v0.24.0-rc.1"
 prerelease = true
 [apps.releases.nightly]
 tag = "v0.24.0-nightly.20261126.1.1"
 version = "0.24.0-nightly.20261126.1.1"
-html_url = "https://github.com/storytold/photocraft/releases/tag/v0.24.0-nightly.20261126.1.1"
+html_url = "/sankasi/app/t/v0.24.0-nightly.20261126.1.1"
 prerelease = true
 "#
         )
@@ -328,7 +328,7 @@ prerelease = true
         let toml = sample_toml();
         let (key, sig) = sign(&toml);
         let catalog = SignedCatalog::verify_with_key(toml.as_bytes(), sig.as_bytes(), &key.verifying_key()).unwrap();
-        let photo = App::by_id("photocraft").unwrap();
+        let photo = App::by_id("app").unwrap();
 
         let stable = catalog.latest_for(photo, false, NOW).unwrap();
         assert_eq!(stable.tag, "v0.23.1");
@@ -341,7 +341,7 @@ prerelease = true
         let nightly = catalog.nightly_for(photo, NOW).unwrap();
         assert_eq!(nightly.tag, "v0.24.0-nightly.20261126.1.1");
 
-        let by_repo = catalog.latest_for_repo("storytold/craft-launcher", false, NOW).unwrap();
+        let by_repo = catalog.latest_for_repo("sankasi/craft-launcher", false, NOW).unwrap();
         assert_eq!(by_repo.tag, "v0.20.4");
     }
 
@@ -354,7 +354,7 @@ prerelease = true
         assert!(SignedCatalog::verify_with_key(format!("{toml}\n").as_bytes(), sig.as_bytes(), &key.verifying_key()).is_err());
 
         let catalog = SignedCatalog::verify_with_key(toml.as_bytes(), sig.as_bytes(), &key.verifying_key()).unwrap();
-        let photo = App::by_id("photocraft").unwrap();
+        let photo = App::by_id("app").unwrap();
         assert!(catalog.latest_for(photo, false, NOW + MAX_AGE + 3600).is_none());
     }
 
@@ -369,29 +369,29 @@ prerelease = true
             r#"generated_at = "2026-11-26T21:00:00Z"
 
 [[apps]]
-id = "photocraft"
-repo = "storytold/photocraft"
+id = "app"
+repo = "sankasi/app"
 [apps.releases.stable]
 tag = "v0.23.1+build.7"
 [[apps.releases.stable.assets]]
 name = "plain+name.dmg"
-download_url = "https://github.com/storytold/photocraft/releases/download/v0.23.1+build.7/plain+name.dmg"
+download_url = "/sankasi/app/releases/download/v0.23.1+build.7/plain+name.dmg"
 sha256 = "{HASH}"
 [[apps.releases.stable.assets]]
 name = "encoded+name.dmg"
-download_url = "https://github.com/storytold/photocraft/releases/download/v0.23.1%2Bbuild.7/encoded%2Bname.dmg"
+download_url = "/sankasi/app/releases/download/v0.23.1%2Bbuild.7/encoded%2Bname.dmg"
 sha256 = "{HASH}"
 [[apps.releases.stable.assets]]
 name = "other.dmg"
-download_url = "https://github.com/storytold/photocraft/releases/download/v0.23.0/other.dmg"
+download_url = "/sankasi/app/releases/download/v0.23.0/other.dmg"
 sha256 = "{HASH}"
 "#
         );
-        let release = signed(&toml).latest_for(App::by_id("photocraft").unwrap(), false, NOW).unwrap();
+        let release = signed(&toml).latest_for(App::by_id("app").unwrap(), false, NOW).unwrap();
         let names: Vec<_> = release.assets.iter().map(|a| a.name.as_str()).collect();
         assert_eq!(names, ["plain+name.dmg", "encoded+name.dmg"], "a link to another tag is dropped");
         for asset in &release.assets {
-            assert_eq!(Some(asset.url.clone()), release::expected_download_url("storytold/photocraft", "v0.23.1+build.7", &asset.name));
+            assert_eq!(Some(asset.url.clone()), release::expected_download_url("sankasi/app", "v0.23.1+build.7", &asset.name));
         }
     }
 
@@ -399,15 +399,15 @@ sha256 = "{HASH}"
     fn a_repo_asked_for_in_other_letter_case_keeps_the_catalogs_assets() {
         let toml = sample_toml();
         let catalog = signed(&toml);
-        let release = catalog.latest_for_repo("StoryTold/PhotoCraft", false, NOW).unwrap();
-        assert_eq!(release.repo, "storytold/photocraft");
+        let release = catalog.latest_for_repo("StoryTold/Sankasi app", false, NOW).unwrap();
+        assert_eq!(release.repo, "sankasi/app");
         assert_eq!(release.assets.len(), 1, "the lowercase catalog link still matches");
     }
 
     #[trial]
     fn the_prerelease_channel_wins_only_when_it_is_newer() {
         let catalog = signed(&sample_toml());
-        let photo = App::by_id("photocraft").unwrap();
+        let photo = App::by_id("app").unwrap();
         assert_eq!(catalog.latest_for(photo, true, NOW).unwrap().tag, "v0.24.0-rc.1");
         assert_eq!(catalog.latest_for(photo, false, NOW).unwrap().tag, "v0.23.1");
         let older_pre = sample_toml().replace("v0.24.0-rc.1", "v0.22.0-rc.1").replace("0.24.0-rc.1", "0.22.0-rc.1");
@@ -444,15 +444,15 @@ sha256 = "{HASH}"
     fn a_catalog_without_a_generation_time_is_never_fresh() {
         let toml = sample_toml().replace("generated_at = \"2026-11-26T21:00:00Z\"", "");
         let catalog = signed(&toml);
-        let photo = App::by_id("photocraft").unwrap();
+        let photo = App::by_id("app").unwrap();
         assert!(catalog.latest_for(photo, false, NOW).is_none());
-        assert!(catalog.latest_for_repo("storytold/photocraft", false, NOW).is_none());
+        assert!(catalog.latest_for_repo("sankasi/app", false, NOW).is_none());
         assert!(catalog.nightly_for(photo, NOW).is_none());
     }
 
     #[trial]
     fn an_entry_for_another_repository_is_not_used_for_the_app() {
-        let toml = sample_toml().replace("repo = \"storytold/photocraft\"", "repo = \"someone/else\"");
-        assert!(signed(&toml).latest_for(App::by_id("photocraft").unwrap(), false, NOW).is_none());
+        let toml = sample_toml().replace("repo = \"sankasi/app\"", "repo = \"someone/else\"");
+        assert!(signed(&toml).latest_for(App::by_id("app").unwrap(), false, NOW).is_none());
     }
 }

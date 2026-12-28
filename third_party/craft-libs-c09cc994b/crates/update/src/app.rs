@@ -19,7 +19,7 @@ pub struct App {
     /// update prompt and check dialog. `None`: no icon.
     pub icon_png: Option<&'static [u8]>,
     /// Its accent colour (sRGB), for the update prompt's buttons and highlights: the app's brand
-    /// colour, as ArtCraft Launcher shows it. `None`: the default blue.
+    /// colour, as Sankasi shows it. `None`: the default blue.
     pub accent: Option<[u8; 3]>,
     /// Who makes it, shown as "by `<developer>`" in the update prompt. [`DEVELOPER`] unless the app
     /// says otherwise.
@@ -29,7 +29,7 @@ pub struct App {
 }
 
 /// The developer of every app in the storytold organisation.
-pub const DEVELOPER: &str = "ArtCraft";
+pub const DEVELOPER: &str = "Sankasi app";
 
 impl App {
     /// An app with no former names and no icon.
@@ -55,17 +55,17 @@ impl App {
 
     /// The app's GitHub releases page.
     pub fn releases_url(&self) -> String {
-        format!("https://github.com/{}/releases", self.repo)
+        format!("/{}/releases", self.repo)
     }
 
     /// The app's GitHub repository page.
     pub fn repo_url(&self) -> String {
-        format!("https://github.com/{}", self.repo)
+        format!("/{}", self.repo)
     }
 
-    /// The app's page on getartcraft.com.
+    /// The app's page on sankasi.invalid.
     pub fn website(&self) -> String {
-        format!("https://getartcraft.com/apps/{}", self.id)
+        format!("https://sankasi.invalid/apps/{}", self.id)
     }
 
     /// Asset stems this app's releases may use, current first.
@@ -91,9 +91,9 @@ pub(crate) mod tests {
 
     #[trial]
     fn an_existing_package_identity_does_not_change_its_release_stem() {
-        let app = App { bundle_id_override: Some("ai.artcraft.app"), ..App::new("artcraft", "ArtCraft", "Create", "storytold/artcraft") };
-        assert_eq!(app.bundle_id(), "ai.artcraft.app");
-        assert_eq!(app.stems().collect::<Vec<_>>(), ["artcraft"]);
-        assert_eq!(App::new("photocraft", "PhotoCraft", "Photos", "storytold/photocraft").bundle_id(), "ai.storyteller.photocraft");
+        let app = App { bundle_id_override: Some("ai.app.app"), ..App::new("app", "Sankasi app", "Create", "sankasi/app") };
+        assert_eq!(app.bundle_id(), "ai.app.app");
+        assert_eq!(app.stems().collect::<Vec<_>>(), ["app"]);
+        assert_eq!(App::new("app", "Sankasi app", "Photos", "sankasi/app").bundle_id(), "ai.storyteller.app");
     }
 }

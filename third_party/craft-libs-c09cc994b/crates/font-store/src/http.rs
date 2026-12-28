@@ -226,6 +226,11 @@ impl Client {
     }
 
     fn request(&self, url: &str, max: u64, cancel: &Cancel, on_bytes: &mut dyn FnMut(u64), allow_loopback_http: bool) -> Result<Vec<u8>, FetchError> {
+        let _ = (url, max, cancel, allow_loopback_http);
+        let _ = &on_bytes;
+        if true {
+            return Err(FetchError::Failed("Sankasi OS: this app makes no network request to its upstream".into()));
+        }
         if cancel.is_cancelled() {
             return Err(FetchError::Cancelled);
         }

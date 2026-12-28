@@ -100,5 +100,23 @@ pub fn run(ctx: &Context, request: &OpenRequest) -> Result<(), String> {
 /// opens a URL (`run`, the link opener's) asks this first.
 pub(crate) fn openable(url: &str) -> bool {
     let Some((scheme, _)) = url.split_once(':') else { return false };
-    ["http", "https", "mailto"].iter().any(|known| scheme.eq_ignore_ascii_case(known))
+    ["http", "https", "mailto"].iter().any(|known| scheme.eq_ignore_ascii_case(known)) && url_allowed(url)
+}
+
+/// Sankasi: whether the app may open `url`. mailto: always; a web address only when its host is sankasi.com (or a
+/// sub-domain), localhost, 127.0.0.1 or named in the comma list `SANKASI_URL_ALLOW`.
+pub fn url_allowed(url: &str) -> bool {
+    let lower = url.trim().to_ascii_lowercase();
+    if lower.starts_with("mailto:") {
+        return true;
+    }
+    let Some((_, rest)) = lower.split_once("://") else { return false };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    let authority = authority.rsplit('@').next().unwrap_or(authority);
+    let host = authority.split(':').next().unwrap_or(authority);
+    let mut allowed: Vec<String> = vec!["sankasi.com".into(), "localhost".into(), "127.0.0.1".into()];
+    if let Ok(extra) = std::env::var("SANKASI_URL_ALLOW") {
+        allowed.extend(extra.split(',').map(|s| s.trim().to_ascii_lowercase()).filter(|s| !s.is_empty()));
+    }
+    allowed.iter().any(|a| host == a || host.ends_with(&format!(".{a}")))
 }

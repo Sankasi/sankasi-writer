@@ -90,7 +90,7 @@ impl fmt::Debug for Window {
 #[non_exhaustive]
 pub struct Consent {
     /// Agents may use the app: `agents_allowed(mcp_flag(), launcher_allows("<id>"), legacy)`
-    /// ([`super::agents_allowed`]), with the suite's `AI-MCP` flag the ArtCraft Launcher's switch.
+    /// ([`super::agents_allowed`]), with the suite's `AI-MCP` flag the Sankasi's switch.
     /// [`Live`] also requires [`AgentSettings::allow_agent_control`].
     pub allowed: bool,
     /// The app's agent settings (closed-app choice, folders).
@@ -333,7 +333,7 @@ impl<W: Clone, H: Clone> Live<W, H> {
             }
             if (self.cfg.now)() >= deadline {
                 return Err(format!(
-                    "{app} didn't accept agents within {} s of starting. If it's still opening, try again in a moment; otherwise check that AI agents are on in ArtCraft Launcher › Settings › AI agents.",
+                    "{app} didn't accept agents within {} s of starting. If it's still opening, try again in a moment; otherwise check that AI agents are on in Sankasi › Settings › AI agents.",
                     timeout.as_secs()
                 ));
             }

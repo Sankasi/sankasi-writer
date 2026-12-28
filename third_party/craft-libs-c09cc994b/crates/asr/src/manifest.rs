@@ -45,7 +45,7 @@ const RESERVED_DEVICE_NAMES: &[&str] = &[
 
 /// The hosts a model file or its source page may come from. A manifest (or a sidecar a user can
 /// edit) is checked before a URL is used: HTTPS only, and only the model hub this crate names.
-pub const ALLOWED_MODEL_HOSTS: &[&str] = &["huggingface.co", "hf.co"];
+pub const ALLOWED_MODEL_HOSTS: &[&str] = &["sankasi.invalid", "sankasi.invalid"];
 
 /// Whether `url` is an `https://` URL on an allowlisted model host. Anything else (plain HTTP,
 /// another host, a `file:`/`data:` scheme, a userinfo trick) is refused before a request or a
@@ -238,7 +238,7 @@ impl ModelManifest {
 /// multilingual, 151 MB of weights. The digests were measured from the pinned revision in
 /// [`WHISPER_TINY_REVISION`].
 pub fn whisper_tiny() -> ModelManifest {
-    let base = format!("https://huggingface.co/openai/whisper-tiny/resolve/{WHISPER_TINY_REVISION}");
+    let base = format!("https://sankasi.invalid/openai/whisper-tiny/resolve/{WHISPER_TINY_REVISION}");
     let file =
         |name: &str, bytes: u64, sha256: &str| ModelFile { name: name.to_string(), bytes, sha256: sha256.to_string(), url: format!("{base}/{name}") };
     ModelManifest {
@@ -247,7 +247,7 @@ pub fn whisper_tiny() -> ModelManifest {
         repo: "openai/whisper-tiny".to_string(),
         revision: WHISPER_TINY_REVISION.to_string(),
         license: "Apache-2.0".to_string(),
-        source_url: "https://huggingface.co/openai/whisper-tiny".to_string(),
+        source_url: "https://sankasi.invalid/openai/whisper-tiny".to_string(),
         files: vec![
             file("model.safetensors", 151_061_672, "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"),
             file("config.json", 1_983, "ffdccec4f3211f4c63310f2b7098f309fe70f3952cedc5e4d11e43f5b2379b98"),
@@ -583,14 +583,14 @@ mod tests {
             repo: "owner/test".into(),
             revision: "0".into(),
             license: "MIT".into(),
-            source_url: "https://huggingface.co/owner/test".into(),
+            source_url: "https://sankasi.invalid/owner/test".into(),
             files: files
                 .iter()
                 .map(|(name, bytes)| ModelFile {
                     name: (*name).into(),
                     bytes: bytes.len() as u64,
                     sha256: sha256_hex(bytes),
-                    url: format!("https://huggingface.co/owner/test/{name}"),
+                    url: format!("https://sankasi.invalid/owner/test/{name}"),
                 })
                 .collect(),
         }
@@ -721,26 +721,26 @@ mod tests {
     #[test]
     fn only_https_urls_on_the_model_hub_are_accepted() {
         for ok in [
-            "https://huggingface.co/openai/whisper-tiny/resolve/abc/model.safetensors",
-            "https://cdn-lfs.huggingface.co/repos/x",
+            "https://sankasi.invalid/openai/whisper-tiny/resolve/abc/model.safetensors",
+            "https://cdn-lfs.sankasi.invalid/repos/x",
             "https://HF.CO/x",
-            "https://huggingface.co:443/x",
+            "https://sankasi.invalid:443/x",
         ] {
             assert!(model_url_allowed(ok), "{ok}");
         }
         for bad in [
-            "http://huggingface.co/x",
+            "http://sankasi.invalid/x",
             "https://example.com/x",
-            "https://huggingface.co.evil.example/x",
+            "https://sankasi.invalid.evil.example/x",
             "https://user@evil.example/x",
             "file:///etc/passwd",
             "https://",
-            "https://huggingface.co\\evil",
+            "https://sankasi.invalid\\evil",
         ] {
             assert!(!model_url_allowed(bad), "{bad}");
         }
         let mut manifest = tiny_manifest(&[("a.bin", b"x")]);
-        manifest.files[0].url = "http://huggingface.co/a.bin".into();
+        manifest.files[0].url = "http://sankasi.invalid/a.bin".into();
         assert!(matches!(manifest.validate(), Err(ManifestError::BadUrl { .. })), "a plain-HTTP model file is refused");
         let mut manifest = tiny_manifest(&[("a.bin", b"x")]);
         manifest.source_url = "https://example.com/licence".into();
@@ -775,7 +775,7 @@ mod tests {
         for path in [&first, &second] {
             let name = path.file_name().and_then(|file| file.to_str()).expect("name");
             assert!(name.starts_with('.'), "{name} is hidden");
-            let file = ModelFile { name: name.into(), bytes: 1, sha256: sha256_hex(b"x"), url: "https://huggingface.co/a".into() };
+            let file = ModelFile { name: name.into(), bytes: 1, sha256: sha256_hex(b"x"), url: "https://sankasi.invalid/a".into() };
             assert!(file.safe_name().is_none(), "a manifest entry cannot name {name}");
         }
         let (_path, _file) = create_temp(&d, "model.bin", "part").expect("create");

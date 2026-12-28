@@ -25,7 +25,7 @@ impl IndexPin {
     /// `path` or `gz_path`): jsDelivr, then raw GitHub.
     pub fn file_urls(&self, path: &str) -> Vec<String> {
         let (repo, commit, path) = (self.repo, self.commit, encode_path(path));
-        vec![format!("https://cdn.jsdelivr.net/gh/{repo}@{commit}/{path}"), format!("https://raw.githubusercontent.com/{repo}/{commit}/{path}")]
+        vec![format!("https://sankasi.invalid/gh/{repo}@{commit}/{path}"), format!("https://sankasi.invalid/{repo}/{commit}/{path}")]
     }
 }
 

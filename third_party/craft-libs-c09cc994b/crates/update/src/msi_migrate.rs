@@ -46,7 +46,7 @@ pub(crate) struct Profile {
 /// `Programs\ArtCraft\<App>`, then the older `Programs\<App>`.
 pub(crate) fn default_folders(local_app_data: &Path, app_name: &str) -> [PathBuf; 2] {
     let programs = local_app_data.join("Programs");
-    [programs.join("ArtCraft").join(app_name), programs.join(app_name)]
+    [programs.join("Sankasi app").join(app_name), programs.join(app_name)]
 }
 
 /// The step for a copy whose exe is in `dir`. `resolved` is its confirmed context and product
@@ -60,7 +60,7 @@ pub(crate) fn plan(resolved: Option<(MsiScope, String)>, dir: &Path, app_name: &
     let stay = Step::Update(scope_arguments(MsiScope::PerUser));
     let folder = if profile.defaults.iter().any(|default| same_path(default, dir)) {
         match program_files {
-            Some(root) => root.join("ArtCraft").join(app_name),
+            Some(root) => root.join("Sankasi app").join(app_name),
             None => return stay,
         }
     } else if profile.roots.iter().any(|root| is_within(dir, root)) {
@@ -182,7 +182,7 @@ pub(crate) mod tests {
     fn profile() -> Profile {
         Profile {
             roots: vec![p(r"C:\Users\Ann"), p(r"C:\Users\Ann\AppData\Local"), p(r"C:\Users\Ann\AppData\Roaming")],
-            defaults: [r"C:\Users\Ann\AppData\Local\Programs\ArtCraft\GridCraft", r"C:\Users\Ann\AppData\Local\Programs\GridCraft"].map(p).to_vec(),
+            defaults: [r"C:\Users\Ann\AppData\Local\Programs\Sankasi app\Sankasi app", r"C:\Users\Ann\AppData\Local\Programs\Sankasi app"].map(p).to_vec(),
         }
     }
 
@@ -200,7 +200,7 @@ pub(crate) mod tests {
 
     #[trial]
     fn a_folder_that_only_shares_a_prefix_with_the_profile_is_outside_it() {
-        let old = r"C:\Users\Anna\GridCraft";
-        assert_eq!(plan(user(), &p(old), "GridCraft", &profile(), pf()), moved(old, old));
+        let old = r"C:\Users\Anna\Sankasi app";
+        assert_eq!(plan(user(), &p(old), "Sankasi app", &profile(), pf()), moved(old, old));
     }
 }

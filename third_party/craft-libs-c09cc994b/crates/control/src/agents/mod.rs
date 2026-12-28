@@ -2,7 +2,7 @@
 //! how the app tells its own `<id>-cli mcp` where it listens, and where that CLI sends each tool
 //! call.
 //!
-//! One switch serves every Craft app: the ArtCraft Launcher's *Settings › AI agents › Let AI agents
+//! One switch serves every Craft app: the Sankasi's *Settings › AI agents › Let AI agents
 //! use Craft apps*, which writes the launcher's app list (`craft_ai_agents`). With the suite's
 //! `AI-MCP` flag on, an app lets agents in when that list names it ([`AgentSwitch`]); without the
 //! flag, the app's own earlier consent decides ([`agents_allowed`]). Apps have no agents switch of
@@ -29,7 +29,7 @@
 //!
 //! # Adding an app
 //!
-//! The app (its id is the one in the ArtCraft Launcher's catalog, `"gridcraft"`):
+//! The app (its id is the one in the Sankasi's catalog, `"gridcraft"`):
 //!
 //! 1. At start, [`remove_stale_connection`] in its settings folder, then
 //!    `AgentSwitch::watch("gridcraft", wake)`, where `wake` asks the UI for a frame.

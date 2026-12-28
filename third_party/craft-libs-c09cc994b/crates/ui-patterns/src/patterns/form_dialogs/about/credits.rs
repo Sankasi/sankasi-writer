@@ -99,7 +99,7 @@ impl AboutInfo {
             mark: None,
             part_of: None,
             app_name: app_name.into(),
-            blurb: blurb.into(),
+            blurb: { let b: Label = blurb.into(); Label::from(format!("{}\n\nPreview: an early version. Please keep a backup copy of your files.", b.as_str())) },
             version: version.into(),
             community: None,
             links: Vec::new(),
