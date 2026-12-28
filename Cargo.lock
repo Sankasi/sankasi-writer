@@ -9702,3 +9702,16 @@ dependencies = [
  "syn 3.0.6",
  "winnow",
 ]
+
+[[patch.unused]]
+name = "egui_inspection"
+version = "0.37.0"
+
+[[patch.unused]]
+name = "egui_system_font_provider"
+version = "0.37.0"
+
+[[patch.unused]]
+name = "hayro"
+version = "0.7.1"
+source = "git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae7f0c911035a6f43ce4#c09cc994ba803972cbf7ae7f0c911035a6f43ce4"

@@ -42,5 +42,7 @@ egui-wgpu = { path = "../egui/crates/egui-wgpu" }
 egui_glow = { path = "../egui/crates/egui_glow" }
 egui_extras = { path = "../egui/crates/egui_extras" }
 egui_kittest = { path = "../egui/crates/egui_kittest" }
+egui_system_font_provider = { path = "../egui/crates/egui_system_font_provider" }
 eframe = { path = "../egui/crates/eframe" }
+egui_inspection = { path = "../egui/crates/egui_inspection" }
 winit = { path = "../winit" }

@@ -111,6 +111,13 @@ pub fn frame(app: &mut WordApp, ctx: &egui::Context) {
         clicks
     });
     for command in clicks {
-        let _ = app.run(command.id.as_str(), json!({}));
+        // The journey's stop_app quits through the FIFO with `window.quit` then
+        // `app.quit`, but Writer's quit is `ui.quit`: both ids ran as unknown
+        // commands and the window stayed up (writer 01:16, PC2).
+        let id = match command.id.as_str() {
+            "window.quit" | "app.quit" => "ui.quit",
+            _ => command.id.as_str(),
+        };
+        let _ = app.run(id, json!({}));
     }
 }

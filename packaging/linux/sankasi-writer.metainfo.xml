@@ -17,6 +17,12 @@
 
     <p>Writer by Sankasi. Free software (MIT OR Apache-2.0); copyright and notices are in /usr/share/doc/sankasi-writer/. Updates come only through the Sankasi apt repository; no account or sign-in is needed.</p>
   </description>
+  <screenshots>
+    <screenshot>
+      <image>https://apt.sankasi.com/screenshots/writer.png</image>
+      <caption>Writer start screen</caption>
+    </screenshot>
+  </screenshots>
   <launchable type="desktop-id">sankasi-writer.desktop</launchable>
   <icon type="stock">sankasi-writer</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->

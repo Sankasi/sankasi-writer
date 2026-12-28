@@ -38,23 +38,23 @@ wordcraft-pdf = { path = "crates/pdf" }
 # reads the ca-valencia pack), #589 (French elision suggestions first), #497 (flag-based
 # compounding), #496 (review follow-ups, en-AU) and the merged #482–#490/#495 stack; the font
 # store's `language-pack` kind is #486 (CP4.1).
-wordcraft-proof = { path = "third_party/craft-libs/crates/proof", package = "craft-proof", version = "=0.1.0" }
-craft-font-store = { path = "third_party/craft-libs/crates/font-store", version = "=0.1.0" }
-craft-font-catalog = { path = "third_party/craft-libs/crates/font-catalog", version = "=0.1.0" }
-craft-ssip = { path = "third_party/craft-libs/crates/ssip", version = "=0.1.0" }
+wordcraft-proof = { path = "third_party/craft-libs-c09cc994b/crates/proof", package = "craft-proof", version = "=0.1.0" }
+craft-font-store = { path = "third_party/craft-libs-c09cc994b/crates/font-store", version = "=0.1.0" }
+craft-font-catalog = { path = "third_party/craft-libs-c09cc994b/crates/font-catalog", version = "=0.1.0" }
+craft-ssip = { path = "third_party/craft-libs-c09cc994b/crates/ssip", version = "=0.1.0" }
 wordcraft-engine = { path = "crates/engine" }
 wordcraft-mcp = { path = "crates/mcp" }
 wordcraft-zotero = { path = "crates/zotero" }
 wordcraft-control-key = { path = "crates/control-key" }
 wordcraft-ui-egui = { path = "crates/ui-egui" }
 wordcraft-validate = { path = "crates/validate" }
-craft-codepage = { path = "third_party/craft-libs/crates/codepage", version = "=0.1.0" }
-craft = { path = "third_party/craft-libs/crates/craft", version = "=0.1.0", default-features = false }
-craft-ui-test-kit = { path = "third_party/craft-libs/crates/ui-test-kit", version = "=0.1.0" }
-craft-testkit = { path = "third_party/craft-libs/crates/testkit", version = "=0.1.0" }
-craft-keymap = { path = "third_party/craft-libs/crates/keymap", version = "=0.1.0" }
-craft-metafile = { path = "third_party/craft-libs/crates/metafile", version = "=0.1.0" }
-craft-nightly = { path = "third_party/craft-libs/crates/nightly" }
+craft-codepage = { path = "third_party/craft-libs-c09cc994b/crates/codepage", version = "=0.1.0" }
+craft = { path = "third_party/craft-libs-c09cc994b/crates/craft", version = "=0.1.0", default-features = false }
+craft-ui-test-kit = { path = "third_party/craft-libs-c09cc994b/crates/ui-test-kit", version = "=0.1.0" }
+craft-testkit = { path = "third_party/craft-libs-c09cc994b/crates/testkit", version = "=0.1.0" }
+craft-keymap = { path = "third_party/craft-libs-c09cc994b/crates/keymap", version = "=0.1.0" }
+craft-metafile = { path = "third_party/craft-libs-c09cc994b/crates/metafile", version = "=0.1.0" }
+craft-nightly = { path = "third_party/craft-libs-c09cc994b/crates/nightly" }
 
 # foundation
 kurbo = { version = "0.13", features = ["serde"] }
@@ -94,29 +94,29 @@ wuff = "0.2.9"
 brotli-decompressor = "5"
 vello_cpu = "0.2"
 image = { version = "0.25", default-features = false }
-craft-image-codecs = { path = "third_party/craft-libs/crates/image-codecs", version = "=0.1.0" }
-craft-tiff = { path = "third_party/craft-libs/crates/tiff", version = "=0.1.0" }
-craft-cfb = { path = "third_party/craft-libs/crates/cfb", version = "=0.1.0" }
-craft-pdf = { path = "third_party/craft-libs/crates/pdf", version = "=0.1.0", default-features = false, features = ["write"] }
+craft-image-codecs = { path = "third_party/craft-libs-c09cc994b/crates/image-codecs", version = "=0.1.0" }
+craft-tiff = { path = "third_party/craft-libs-c09cc994b/crates/tiff", version = "=0.1.0" }
+craft-cfb = { path = "third_party/craft-libs-c09cc994b/crates/cfb", version = "=0.1.0" }
+craft-pdf = { path = "third_party/craft-libs-c09cc994b/crates/pdf", version = "=0.1.0", default-features = false, features = ["write"] }
 
-craft-wordmodel = { path = "third_party/craft-libs/crates/wordmodel", version = "=0.1.0" }
-craft-docx = { path = "third_party/craft-libs/crates/docx", version = "=0.1.0" }
-craft-mcp-server = { path = "third_party/craft-libs/crates/mcp-server", version = "=0.1.0" }
-craft-rtf = { path = "third_party/craft-libs/crates/rtf", version = "=0.1.0", features = ["doc"] }
-craft-doc-binary = { path = "third_party/craft-libs/crates/doc-binary", version = "=0.1.0" }
-craft-flow = { path = "third_party/craft-libs/crates/flow", version = "=0.1.0" }
-craft-odf = { path = "third_party/craft-libs/crates/odf", version = "=0.1.0", features = ["text"] }
-craft-markdown = { path = "third_party/craft-libs/crates/markdown", version = "=0.1.0" }
-craft-html = { path = "third_party/craft-libs/crates/html", version = "=0.1.0", features = ["flow"] }
-craft-latex = { path = "third_party/craft-libs/crates/latex", version = "=0.1.0" }
-craft-math = { path = "third_party/craft-libs/crates/math", version = "=0.1.0" }
-craft-mime = { path = "third_party/craft-libs/crates/mime", version = "=0.1.0", features = ["detect"] }
-craft-sheet = { path = "third_party/craft-libs/crates/sheet", version = "=0.1.0" }
-craft-ods = { path = "third_party/craft-libs/crates/ods", version = "=0.1.0" }
-craft-xls = { path = "third_party/craft-libs/crates/xls", version = "=0.1.0" }
-craft-xlsx = { path = "third_party/craft-libs/crates/xlsx", version = "=0.1.0" }
-craft-xml = { path = "third_party/craft-libs/crates/xml", version = "=0.1.0" }
-craft-zip = { path = "third_party/craft-libs/crates/zip", version = "=0.1.0" }
+craft-wordmodel = { path = "third_party/craft-libs-c09cc994b/crates/wordmodel", version = "=0.1.0" }
+craft-docx = { path = "third_party/craft-libs-c09cc994b/crates/docx", version = "=0.1.0" }
+craft-mcp-server = { path = "third_party/craft-libs-c09cc994b/crates/mcp-server", version = "=0.1.0" }
+craft-rtf = { path = "third_party/craft-libs-c09cc994b/crates/rtf", version = "=0.1.0", features = ["doc"] }
+craft-doc-binary = { path = "third_party/craft-libs-c09cc994b/crates/doc-binary", version = "=0.1.0" }
+craft-flow = { path = "third_party/craft-libs-c09cc994b/crates/flow", version = "=0.1.0" }
+craft-odf = { path = "third_party/craft-libs-c09cc994b/crates/odf", version = "=0.1.0", features = ["text"] }
+craft-markdown = { path = "third_party/craft-libs-c09cc994b/crates/markdown", version = "=0.1.0" }
+craft-html = { path = "third_party/craft-libs-c09cc994b/crates/html", version = "=0.1.0", features = ["flow"] }
+craft-latex = { path = "third_party/craft-libs-c09cc994b/crates/latex", version = "=0.1.0" }
+craft-math = { path = "third_party/craft-libs-c09cc994b/crates/math", version = "=0.1.0" }
+craft-mime = { path = "third_party/craft-libs-c09cc994b/crates/mime", version = "=0.1.0", features = ["detect"] }
+craft-sheet = { path = "third_party/craft-libs-c09cc994b/crates/sheet", version = "=0.1.0" }
+craft-ods = { path = "third_party/craft-libs-c09cc994b/crates/ods", version = "=0.1.0" }
+craft-xls = { path = "third_party/craft-libs-c09cc994b/crates/xls", version = "=0.1.0" }
+craft-xlsx = { path = "third_party/craft-libs-c09cc994b/crates/xlsx", version = "=0.1.0" }
+craft-xml = { path = "third_party/craft-libs-c09cc994b/crates/xml", version = "=0.1.0" }
+craft-zip = { path = "third_party/craft-libs-c09cc994b/crates/zip", version = "=0.1.0" }
 # zlib streams (compressed metafile pictures in `.doc` drawings); already in the lock as a dependency of other crates.
 miniz_oxide = "0.9"
 cfb = "0.15"
@@ -184,13 +184,14 @@ debug = 0
 # The framework's patches, which Cargo does not carry over to dependents: its vendored crates from craft-libs,
 # and the egui and winit forks it builds with.
 [patch.crates-io]
-krilla = { path = "third_party/craft-libs/vendor/krilla" }
-hayro-interpret = { path = "third_party/craft-libs/vendor/hayro-interpret" }
-hayro-syntax = { path = "third_party/craft-libs/vendor/hayro-syntax" }
-hayro-jbig2 = { path = "third_party/craft-libs/vendor/hayro-jbig2" }
-hayro-cmap = { path = "third_party/craft-libs/vendor/hayro-cmap" }
-hayro-postscript = { path = "third_party/craft-libs/vendor/hayro-postscript" }
-linesweeper = { path = "third_party/craft-libs/vendor/linesweeper" }
+krilla = { path = "third_party/craft-libs-c09cc994b/vendor/krilla" }
+hayro = { git = "https://github.com/storytold/craft-libs", rev = "c09cc994ba803972cbf7ae7f0c911035a6f43ce4" }
+hayro-interpret = { path = "third_party/craft-libs-c09cc994b/vendor/hayro-interpret" }
+hayro-syntax = { path = "third_party/craft-libs-c09cc994b/vendor/hayro-syntax" }
+hayro-jbig2 = { path = "third_party/craft-libs-c09cc994b/vendor/hayro-jbig2" }
+hayro-cmap = { path = "third_party/craft-libs-c09cc994b/vendor/hayro-cmap" }
+hayro-postscript = { path = "third_party/craft-libs-c09cc994b/vendor/hayro-postscript" }
+linesweeper = { path = "third_party/craft-libs-c09cc994b/vendor/linesweeper" }
 ecolor = { path = "third_party/egui/crates/ecolor" }
 emath = { path = "third_party/egui/crates/emath" }
 epaint = { path = "third_party/egui/crates/epaint" }
@@ -201,6 +202,8 @@ egui-wgpu = { path = "third_party/egui/crates/egui-wgpu" }
 egui_glow = { path = "third_party/egui/crates/egui_glow" }
 egui_extras = { path = "third_party/egui/crates/egui_extras" }
 egui_kittest = { path = "third_party/egui/crates/egui_kittest" }
+egui_system_font_provider = { path = "third_party/egui/crates/egui_system_font_provider" }
 eframe = { path = "third_party/egui/crates/eframe" }
+egui_inspection = { path = "third_party/egui/crates/egui_inspection" }
 winit = { path = "third_party/winit" }
 

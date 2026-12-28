@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/ecolor", "crates/eframe", "crates/egui", "crates/egui-wgpu", "crates/egui-winit", "crates/egui_extras", "crates/egui_glow", "crates/egui_kittest", "crates/emath", "crates/epaint", "crates/epaint_default_fonts"]
+members = ["crates/ecolor", "crates/eframe", "crates/egui", "crates/egui-wgpu", "crates/egui-winit", "crates/egui_extras", "crates/egui_glow", "crates/egui_inspection", "crates/egui_kittest", "crates/egui_system_font_provider", "crates/emath", "crates/epaint", "crates/epaint_default_fonts"]
 
 [workspace.package]
 edition = "2024"
