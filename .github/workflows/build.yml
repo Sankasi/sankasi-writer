@@ -1,0 +1,95 @@
+# Builds the app and its .deb on every push to main and by hand. No schedule, no secrets, no pull_request_target.
+# Two jobs run side by side (the app's tests need other crate features than the shipped binary, so they cannot share one compile):
+#   package: release binary and .deb (the check-clean gate runs on the artifact on the maintainers' side)          tests: the app's own crates only (shared library tests run in the libraries' home, not here)
+# Warm cache (target and cargo registry keyed on Cargo.lock): a normal push should take well under 20 minutes; the first run is cold.
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+  RUSTUP_HOME: /opt/rustup
+  CARGO_HOME: /opt/cargo
+  RUSTUP_INIT_VERSION: "1.28.2"
+  RUSTUP_INIT_SHA256: "20a06e644b0d9bd2fbdbfd52d42540bdde820ea7df86e92e533c073da0cdd43c"
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 60
+    steps:
+      - name: System packages
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential pkg-config cmake clang git curl ca-certificates python3 binutils dpkg-dev file \
+            libwayland-dev libxkbcommon-dev libvulkan-dev libegl1-mesa-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev \
+            libfontconfig1-dev libfreetype-dev libssl-dev libasound2-dev libdbus-1-dev libgtk-3-dev
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Rust (pinned rustup-init, checksum checked)
+        run: |
+          curl -sSfL -o /tmp/rustup-init "https://static.rust-lang.org/rustup/archive/${RUSTUP_INIT_VERSION}/x86_64-unknown-linux-gnu/rustup-init"
+          echo "${RUSTUP_INIT_SHA256}  /tmp/rustup-init" | sha256sum -c -
+          chmod +x /tmp/rustup-init
+          /tmp/rustup-init -y --profile minimal --default-toolchain "$(cat rust-toolchain.txt)"
+          echo "/opt/cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            /opt/cargo/registry
+            /opt/cargo/git
+            target
+          key: package-${{ hashFiles('Cargo.lock', 'rust-toolchain.txt') }}
+          restore-keys: package-
+      - name: Package (.deb)
+        run: bash packaging/build-deb.sh dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: deb
+          path: dist/*.deb
+          if-no-files-found: error
+
+  tests:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 60
+    env:
+      # the tests do not need the shipped build's thin LTO and single code unit: they compile about twice as fast without
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+      CARGO_PROFILE_RELEASE_DEBUG: "0"
+    steps:
+      - name: System packages
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential pkg-config cmake clang git curl ca-certificates python3 \
+            libwayland-dev libxkbcommon-dev libvulkan-dev libegl1-mesa-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev \
+            libfontconfig1-dev libfreetype-dev libssl-dev libasound2-dev libdbus-1-dev libgtk-3-dev
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Rust (pinned rustup-init, checksum checked)
+        run: |
+          curl -sSfL -o /tmp/rustup-init "https://static.rust-lang.org/rustup/archive/${RUSTUP_INIT_VERSION}/x86_64-unknown-linux-gnu/rustup-init"
+          echo "${RUSTUP_INIT_SHA256}  /tmp/rustup-init" | sha256sum -c -
+          chmod +x /tmp/rustup-init
+          /tmp/rustup-init -y --profile minimal --default-toolchain "$(cat rust-toolchain.txt)"
+          echo "/opt/cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            /opt/cargo/registry
+            /opt/cargo/git
+            target
+          key: tests-${{ hashFiles('Cargo.lock', 'rust-toolchain.txt') }}
+          restore-keys: tests-
+      - name: Tests (this app's own crates)
+        run: cargo test --release --locked --workspace
