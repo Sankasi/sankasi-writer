@@ -17,7 +17,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.wordcraft
+APP_ID=sankasi-writer
 
 SKIP_BUILD=0
 FORMATS="appimage deb rpm tar"
@@ -98,7 +98,7 @@ install -Dm644 "$WORK/cli-docs/_wordcraft-cli" "$STAGE/usr/share/zsh/site-functi
 install -Dm644 "$WORK/cli-docs/wordcraft-cli.fish" "$STAGE/usr/share/fish/vendor_completions.d/wordcraft-cli.fish"
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
-  sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.wordcraft.nightly-v1|' \
+  sed -e 's|^StartupWMClass=.*|StartupWMClass=sankasi-writer.nightly-v1|' \
       "$STAGE/usr/share/applications/$APP_ID.desktop" >"$STAGE/usr/share/applications/$APP_ID.desktop.tmp"
   mv "$STAGE/usr/share/applications/$APP_ID.desktop.tmp" "$STAGE/usr/share/applications/$APP_ID.desktop"
 fi
