@@ -40,6 +40,8 @@ pub struct Prefs {
     /// Toolbar takes it away; Show Quick Access Toolbar (the ribbon's right-click menu, Customize
     /// Ribbon › Quick Access Toolbar) brings it back. Kept between runs.
     pub quick_access_toolbar: bool,
+    /// The community button in the title bar (hidden by default; tests show it).
+    pub show_discord: bool,
     pub recent: Vec<String>,
     /// Symbols inserted from the Symbol dialog, most recent first (#321).
     pub recent_symbols: Vec<dialogs_insert::RecentSymbol>,
@@ -208,6 +210,7 @@ impl Default for Prefs {
             print: print_page::PrintSettings::default(),
             ribbon_collapsed: false,
             quick_access_toolbar: true,
+            show_discord: false,
             recent: Vec::new(),
             recent_symbols: Vec::new(),
             date_time_format: String::new(),

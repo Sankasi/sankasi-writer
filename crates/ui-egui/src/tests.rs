@@ -3582,7 +3582,8 @@ fn web_picker_save_ending_after_the_document_changed_leaves_the_new_one_alone() 
 fn save_as_pick_suggests_the_document_extension() {
     let (mut a, files) = typed_scripted();
     let _ = a.save_as(crate::file_dialogs::AfterSave::Nothing);
-    let req = files.requests().last().expect("a Save As pick was asked");
+    let requests = files.requests();
+    let req = requests.last().expect("a Save As pick was asked");
     assert_eq!(req.kind, PickKind::Save);
     assert_eq!(req.suggested_extension.as_deref(), Some("docx"));
     assert!(req.filters.first().is_some_and(|f| f.extensions.first().is_some_and(|e| e == "docx")));
