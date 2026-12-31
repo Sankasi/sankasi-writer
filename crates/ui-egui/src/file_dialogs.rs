@@ -714,8 +714,9 @@ impl WordApp {
         req.filters = crate::save_types::save_filters(&name);
         // A name typed without an extension (zenity's --save adds none) must still get the
         // suggested one, or the file lands extensionless and is not the document's own file.
-        if let Some(ext) = req.filters.first().and_then(|f| f.extensions.first()) {
-            req = req.suggested_extension(ext.clone());
+        let suggested = req.filters.first().and_then(|f| f.extensions.first()).cloned();
+        if let Some(ext) = suggested {
+            req = req.suggested_extension(ext);
         }
         let req = self.in_document_folder(req);
         self.ask_file(req, AfterPick::SaveAs { after, document: self.session.document_id() })
