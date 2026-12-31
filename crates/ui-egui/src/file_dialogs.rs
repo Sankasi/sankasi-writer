@@ -712,6 +712,11 @@ impl WordApp {
         let name = self.default_save_name();
         let mut req = PickRequest::save("document").file_name(name.clone()).save_as(true);
         req.filters = crate::save_types::save_filters(&name);
+        // A name typed without an extension (zenity's --save adds none) must still get the
+        // suggested one, or the file lands extensionless and is not the document's own file.
+        if let Some(ext) = req.filters.first().and_then(|f| f.extensions.first()) {
+            req = req.suggested_extension(ext.clone());
+        }
         let req = self.in_document_folder(req);
         self.ask_file(req, AfterPick::SaveAs { after, document: self.session.document_id() })
     }
@@ -759,7 +764,7 @@ impl WordApp {
         }
         let dir = dir.filter(|d| d.is_dir());
         let name = format!("{}.dotx", self.title_stem());
-        let mut req = PickRequest::save("template").file_name(name).save_as(true).filter(tl!("Word template"), &["dotx"]);
+        let mut req = PickRequest::save("template").file_name(name).save_as(true).suggested_extension("dotx").filter(tl!("Word template"), &["dotx"]);
         if let Some(d) = &dir {
             req = req.directory(d.clone());
         }

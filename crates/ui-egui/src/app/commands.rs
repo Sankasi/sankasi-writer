@@ -1430,6 +1430,9 @@ impl WordApp {
                 let name = self.default_save_name();
                 let mut request = PickRequest::save("document").file_name(name.clone()).save_as(true);
                 request.filters = crate::save_types::save_filters(&name);
+                if let Some(ext) = request.filters.first().and_then(|f| f.extensions.first()) {
+                    request = request.suggested_extension(ext.clone());
+                }
                 (request, file_dialogs::AfterPick::SaveAs { after: file_dialogs::AfterSave::Nothing, document })
             }
             "export" => {

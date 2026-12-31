@@ -3576,6 +3576,18 @@ fn web_picker_save_ending_after_the_document_changed_leaves_the_new_one_alone() 
 }
 
 /// A new document has no path: Save goes through Save As, and cancelling that cancels the Close.
+/// A Save As pick must suggest the document format, or a name typed without an extension
+/// (zenity's --save adds none) lands extensionless and is not the document's own file.
+#[test]
+fn save_as_pick_suggests_the_document_extension() {
+    let (mut a, files) = typed_scripted();
+    let _ = a.save_as(crate::file_dialogs::AfterSave::Nothing);
+    let req = files.requests().last().expect("a Save As pick was asked");
+    assert_eq!(req.kind, PickKind::Save);
+    assert_eq!(req.suggested_extension.as_deref(), Some("docx"));
+    assert!(req.filters.first().is_some_and(|f| f.extensions.first().is_some_and(|e| e == "docx")));
+}
+
 #[test]
 fn save_as_cancelled_keeps_the_document() {
     let (mut a, files) = typed_scripted();
