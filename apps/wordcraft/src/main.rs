@@ -1354,7 +1354,7 @@ mod smoke {
             let app = WordApp::new(session, services(spool.clone(), intake, false)).with_host(host).with_settings(settings.clone());
             Run {
                 app: App {
-                    #[cfg(target_os = "macos")]
+                    #[cfg(any(target_os = "macos", target_os = "linux"))]
                     native_menu: None,
                     app,
                     panels,
