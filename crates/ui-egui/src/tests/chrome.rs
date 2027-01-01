@@ -351,7 +351,7 @@ fn focus_mode_top_edge_hover_does_not_reveal_title_bar() {
 fn the_community_button_off_hides_the_backstage_discord_link_too() {
     for show in [true, false] {
         let mut a = app();
-        a.ui.show_discord = show;
+        a.ui.show_community = show;
         let mut h = harness(a);
         h.run_steps(2);
         assert_eq!(h.query_by_label(DISCORD_TITLE_NAME).is_some(), show, "show {show}: the title bar's community button follows the setting");

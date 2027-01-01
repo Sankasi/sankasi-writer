@@ -200,7 +200,7 @@ fn bold_state(h: &mut Rig) -> Option<bool> {
 /// A harness on an empty document with the first frames run.
 fn blank_rig() -> Rig {
     let mut a = app();
-    a.ui.show_discord = true;
+    a.ui.show_community = true;
     let mut h = harness(a);
     h.run_steps(6);
     h
@@ -2271,7 +2271,7 @@ fn title_and_account_buttons_work() {
     use egui::accesskit::Role;
     use egui_kittest::kittest::Queryable;
     let mut a = app();
-    a.ui.show_discord = true;
+    a.ui.show_community = true;
     let mut h = harness(a);
     h.run_steps(2);
     for (role, label) in [
@@ -5160,7 +5160,7 @@ fn the_context_menu_greys_cut_and_copy_without_a_selection() {
         node.expect("the menu row").accesskit_node().is_disabled()
     };
     let mut a = app();
-    a.ui.show_discord = true;
+    a.ui.show_community = true;
     let mut h = harness(a);
     h.run_steps(4);
     h.event(egui::Event::Text("Kilns fire".into()));

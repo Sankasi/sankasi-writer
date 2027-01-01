@@ -1098,7 +1098,7 @@ fn print_preview_fills_the_page_beside_the_settings() {
 #[test]
 fn footer_actions_stay_at_the_bottom_of_a_side_menu_that_fits() {
     let mut app = new_app();
-    app.ui.show_discord = true;
+    app.ui.show_community = true;
     let h = file_page(app, "home");
     let about = h.get_by_label("About").rect();
     let options = h.get_by_label("Options").rect();
@@ -1147,7 +1147,7 @@ fn exit_quits_from_the_empty_start_screen_and_populated_file_page() {
 #[test]
 fn the_side_menu_rows_are_production_s_rail_rows() {
     let mut app = new_app();
-    app.ui.show_discord = true;
+    app.ui.show_community = true;
     let h = file_page(app, "home");
     let (info, recover) = (h.get_by_label("Info").rect(), h.get_by_label("Recover").rect());
     let about = h.get_by_label("About").rect();
@@ -1321,7 +1321,7 @@ fn backstage_template_cards_aspect_and_zoom() {
 
     // Home template cards: portrait and narrow (~150 pt wide, not stretched across the row)
     let mut app = new_app();
-    app.ui.show_discord = true;
+    app.ui.show_community = true;
     let h = file_page(app, "home");
     let card = h.get_by_label("Blank document").rect();
     assert!(card.height() > card.width(), "Home template card is portrait: {card:?}");

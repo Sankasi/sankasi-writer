@@ -548,7 +548,7 @@ fn the_asian_box_names_the_face_cjk_text_gets_even_for_a_font_latin_text_uses() 
 /// Track Changes on, past the frames the fonts need.
 fn narrow_harness(width: f32, percent: u16) -> egui_kittest::Harness<'static, WordApp> {
     let mut a = WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::from_text("Several words here")), crate::Services::default());
-    a.ui.show_discord = true;
+    a.ui.show_community = true;
     a.run("ui.interfaceSize", json!({"percent": percent})).unwrap();
     a.run("review.trackChanges", json!({"value": true})).unwrap();
     a.run("select.all", json!({})).unwrap();
@@ -1002,7 +1002,7 @@ fn title_bar_discord_button_keeps_accent_fill_and_icon_contrast_in_wide_and_narr
     for theme in ["light", "dark"] {
         for (width, expect_compact) in [(1440.0_f32, false), (520.0_f32, true)] {
             let mut a = new_app();
-            a.ui.show_discord = true;
+            a.ui.show_community = true;
             a.run("ui.theme", json!({"value": theme})).unwrap();
             let mut h = crate::test_harness::builder().with_size(egui::vec2(width, 700.0)).build_ui_state(app_frame, a);
             crate::test_harness::frames(&mut h, 10);
@@ -1099,7 +1099,7 @@ fn discord_icons_distinguish_title_bar_pill_and_ribbon_accent() {
 
     for theme in ["light", "dark"] {
         let mut a = new_app();
-        a.ui.show_discord = true;
+        a.ui.show_community = true;
         a.ui.language = "en".into();
         a.run("ui.theme", json!({"value": theme})).unwrap();
         a.run("ui.tab", json!({"tab": "Help"})).unwrap();
